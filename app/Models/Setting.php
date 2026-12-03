@@ -162,16 +162,14 @@ class Setting extends Model
      */
     public static function cleanList(string $key, ?string $json): string
     {
-        /** @var array<int, string> $fields */
-        $fields = self::LISTS[$key] ?? [];
+        $fields = array_values(self::LISTS[$key] ?? []);
         $rows = json_decode((string) $json, true);
         $clean = [];
         foreach (is_array($rows) ? $rows : [] as $row) {
             if (! is_array($row)) {
                 continue;
             }
-            /** @var array<string, string> $item */
-            $item = [];
+            $item = array_fill_keys($fields, '');
             foreach ($fields as $field) {
                 $item[$field] = trim(strip_tags((string) ($row[$field] ?? '')));
             }

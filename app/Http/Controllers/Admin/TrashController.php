@@ -48,7 +48,7 @@ class TrashController extends Controller
     public function restore(string $type, int $id): RedirectResponse
     {
         $item = $this->find($type, $id);
-        $item->restore();
+        $item->restore(); // @phpstan-ignore method.notFound (every Trash type uses SoftDeletes)
 
         return back()->with('status', $this->title($type, $item).' was restored.');
     }
@@ -94,7 +94,7 @@ class TrashController extends Controller
     }
 
     /**
-     * @return Collection<int, Model>
+     * @return Collection<int, covariant Model>
      */
     private function trashed(string $type): Collection
     {

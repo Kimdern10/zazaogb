@@ -49,6 +49,9 @@ class SubscriberController extends Controller
 
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Email', 'Signed up', 'Page']);
             Subscriber::query()->active()->oldest()->chunk(500, function ($rows) use ($out) {

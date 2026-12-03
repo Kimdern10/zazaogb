@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -26,7 +27,7 @@ class TeamInvitation extends Mailable
 
     public function envelope(): Envelope
     {
-        $company = \App\Models\Setting::get('company_name') ?: config('app.name');
+        $company = Setting::get('company_name') ?: config('app.name');
 
         return new Envelope(
             subject: $this->isReset

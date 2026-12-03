@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -14,7 +15,7 @@ use Illuminate\Support\Str;
  * @property string|null $source
  * @property string|null $ip
  * @property string $token
- * @property \Illuminate\Support\Carbon|null $unsubscribed_at
+ * @property Carbon|null $unsubscribed_at
  */
 class Subscriber extends Model
 {

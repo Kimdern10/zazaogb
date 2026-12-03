@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Plugin;
 use App\Support\EnquiryNotifier;
+use App\Support\MetalPrices;
 use App\Support\PluginRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -130,13 +131,15 @@ class PluginController extends Controller
 
         $plugin = $this->find($key);
         $wasOn = (bool) $plugin->is_enabled;
-        $plugin->config = collect($definition['fields'])->map(fn ($options, $field) => (string) ($data[$field] ?? ''))->all();
+        /** @var array<string, array<string, mixed>> $fields */
+        $fields = $definition['fields'];
+        $plugin->config = collect($fields)->map(fn ($options, $field) => (string) ($data[$field] ?? ''))->all();
         $plugin->is_enabled = $request->boolean('is_enabled');
         $plugin->save();
 
         Plugin::forgetLoaded();
         if ($key === 'metal-prices') {
-            \App\Support\MetalPrices::forget();
+            MetalPrices::forget();
         }
         $pluginName = $data['name'] ?? $definition['name'];
         ActivityLog::record('plugin', 'Saved the settings of "'.$pluginName.'"'

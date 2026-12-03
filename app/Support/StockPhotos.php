@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -83,6 +86,7 @@ class StockPhotos
     public const CACHE_DIR = 'images/stock';
 
     /** Photos still to copy from Unsplash after the current page has been sent. */
+    /** @var array<string, array{0: string, 1: int}> */
     private static array $missing = [];
 
     /**
@@ -118,13 +122,13 @@ class StockPhotos
         }
 
         try {
-            $response = \Illuminate\Support\Facades\Http::timeout(15)->get("https://images.unsplash.com/{$id}", [
+            $response = Http::timeout(15)->get("https://images.unsplash.com/{$id}", [
                 'fit' => 'crop', 'w' => $width, 'q' => 72, 'fm' => 'webp',
             ]);
             if (! $response->successful() || strlen($response->body()) < 1000) {
                 return false;
             }
-            \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname($target));
+            File::ensureDirectoryExists(dirname($target));
             file_put_contents($target.'.tmp', $response->body());
             rename($target.'.tmp', $target);
 
@@ -139,7 +143,7 @@ class StockPhotos
     /**
      * Copy up to 3 missing photos after the response has been sent, so no visitor waits for it.
      */
-    private static function remember(string $id, int $width): void
+    protected static function remember(string $id, int $width): void
     {
         if (app()->runningInConsole()) {
             return;
@@ -147,7 +151,7 @@ class StockPhotos
         if (self::$missing === []) {
             app()->terminating(function () {
                 foreach (array_slice(self::$missing, 0, 3) as [$missingId, $missingWidth]) {
-                    $lock = \Illuminate\Support\Facades\Cache::lock("stock-photo:{$missingId}-{$missingWidth}", 60);
+                    $lock = Cache::lock("stock-photo:{$missingId}-{$missingWidth}", 60);
                     if ($lock->get()) {
                         try {
                             static::download($missingId, $missingWidth);

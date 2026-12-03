@@ -44,10 +44,14 @@ class ImageOptimizer
     /**
      * @param  array<string, string>  $config
      */
-    private static function optimise(UploadedFile $file, string $folder, string $basename, array $config): ?string
+    protected static function optimise(UploadedFile $file, string $folder, string $basename, array $config): ?string
     {
         $source = $file->getRealPath();
-        $type = @getimagesize($source)[2] ?? null;
+        if ($source === false) {
+            return null;
+        }
+        $info = @getimagesize($source);
+        $type = $info === false ? null : $info[2];
 
         $image = match ($type) {
             IMAGETYPE_JPEG => @imagecreatefromjpeg($source),
@@ -62,7 +66,8 @@ class ImageOptimizer
 
         // Photos from phones are often stored sideways with a rotation note: apply it.
         if ($type === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-            $orientation = (int) (@exif_read_data($source)['Orientation'] ?? 1);
+            $exif = @exif_read_data($source);
+            $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
             $rotated = match ($orientation) {
                 3 => imagerotate($image, 180, 0),
                 6 => imagerotate($image, -90, 0),
@@ -80,7 +85,7 @@ class ImageOptimizer
         $height = imagesy($image);
 
         if ($width > $maxWidth) {
-            $newHeight = (int) round($height * $maxWidth / $width);
+            $newHeight = max(1, (int) round($height * $maxWidth / $width));
             $resized = imagecreatetruecolor($maxWidth, $newHeight);
             imagealphablending($resized, false);
             imagesavealpha($resized, true);

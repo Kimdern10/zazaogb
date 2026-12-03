@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Setting;
+use App\Support\RichText;
 use App\Support\SiteFiles;
+use App\Support\StockPhotos;
 use App\Support\Theme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,7 +44,7 @@ class SettingController extends Controller
         $photos = collect(self::PHOTOS)->map(fn ($label, $key) => [
             'label' => $label,
             'own' => (bool) $this->photoFile($key),
-            'url' => \App\Support\StockPhotos::resolve($key, 800),
+            'url' => StockPhotos::resolve($key, 800),
         ])->all();
 
         return view('admin.settings', [
@@ -89,7 +92,7 @@ class SettingController extends Controller
             $data[$key] = Setting::cleanList($key, $data[$key] ?? null);
         }
         foreach (['privacy_text', 'terms_text'] as $key) {
-            $data[$key] = \App\Support\RichText::clean($data[$key] ?? null);
+            $data[$key] = RichText::clean($data[$key] ?? null);
         }
 
         $before = collect(Setting::DEFAULTS)->map(fn ($default, $key) => (string) Setting::get($key))->all();
@@ -97,15 +100,17 @@ class SettingController extends Controller
         Setting::setMany($after);
 
         $changed = array_keys(array_filter($after, fn ($value, $key) => (string) $value !== ($before[$key] ?? ''), ARRAY_FILTER_USE_BOTH));
+        /** @var array<int, string> $removedPhotos */
+        $removedPhotos = $data['remove_photos'] ?? [];
         $uploads = collect(array_keys(self::PHOTOS))->filter(fn ($key) => $request->hasFile('photo_'.$key))->map(fn ($key) => self::PHOTOS[$key])
             ->merge($request->hasFile('hero_video') ? ['home page video'] : [])
             ->merge($request->hasFile('company_profile') ? ['company profile PDF'] : [])
-            ->merge(collect($data['remove_photos'] ?? [])->map(fn ($key) => 'removed '.self::PHOTOS[$key]));
+            ->merge(collect($removedPhotos)->map(fn (string $key) => 'removed '.self::PHOTOS[$key]));
         if ($changed || $uploads->isNotEmpty()) {
             $parts = collect($changed)->map(fn ($key) => str_replace('_', ' ', $key))->take(8)
                 ->when(count($changed) > 8, fn ($c) => $c->push('and '.(count($changed) - 8).' more'))
                 ->merge($uploads);
-            \App\Models\ActivityLog::record('settings', 'Changed Company & Theme: '.$parts->implode(', '));
+            ActivityLog::record('settings', 'Changed Company & Theme: '.$parts->implode(', '));
         }
 
         $folder = public_path('images/site');

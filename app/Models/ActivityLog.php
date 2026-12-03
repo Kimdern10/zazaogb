@@ -55,6 +55,9 @@ class ActivityLog extends Model
     private const IGNORED_FIELDS = ['updated_at', 'created_at', 'deleted_at', 'remember_token', 'is_read', 'email_verified_at',
         'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -84,7 +87,7 @@ class ActivityLog extends Model
                 'subject_type' => $subject ? class_basename($subject) : null,
                 'subject_id' => $subject?->getKey(),
                 'description' => Str::limit($description, 490),
-                'ip' => request()?->ip(),
+                'ip' => request()->ip(),
             ]);
 
             // Now and then, remove lines older than the time the admin chose to keep them.
@@ -130,7 +133,7 @@ class ActivityLog extends Model
 
         if ($event === 'deleted') {
             $soft = in_array(SoftDeletes::class, class_uses_recursive($model), true);
-            $forever = ! $soft || $model->isForceDeleting();
+            $forever = ! $soft || (method_exists($model, 'isForceDeleting') && $model->isForceDeleting());
             static::record($forever ? 'deleted' : 'trashed', ($forever ? 'Deleted ' : 'Moved to the Trash: ').$label, $model);
 
             return;

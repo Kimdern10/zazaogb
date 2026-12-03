@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Support\ImageOptimizer;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -79,7 +80,7 @@ class ProductController extends Controller
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         $data['is_published'] = $request->boolean('is_published');
         unset($data['image'], $data['spec_sheet']);
-        $data['description'] = \App\Support\RichText::clean($data['description'] ?? null);
+        $data['description'] = RichText::clean($data['description'] ?? null);
 
         if ($request->boolean('remove_image')) {
             static::deleteImage($product->image);

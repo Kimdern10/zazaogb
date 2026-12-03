@@ -2,8 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\Setting;
-
 /**
  * Colour themes for the website and admin panel. The admin picks one under
  * Admin → Company & Theme. The whole website uses this one colour for its accents.
@@ -11,7 +9,7 @@ use App\Models\Setting;
 class Theme
 {
     /**
-     * @return array<string, array{label: string, shades: array<string, string>}>
+     * @return array<string, array{label: string, shades: array<int|string, string>}>
      */
     public static function all(): array
     {
@@ -34,12 +32,12 @@ class Theme
     public static function cssVariables(): string
     {
         return collect(static::all()[static::current()]['shades'])
-            ->map(fn (string $hex, string $shade) => "--brand-{$shade}: {$hex}")
+            ->map(fn (string $hex, int|string $shade) => "--brand-{$shade}: {$hex}")
             ->implode('; ');
     }
 
     public static function primaryHex(): string
     {
-        return static::all()[static::current()]['shades']['600'];
+        return static::all()[static::current()]['shades'][600] ?? '#9a7210';
     }
 }

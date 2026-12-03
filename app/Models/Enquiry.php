@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\EnquiryNotifier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Support\EnquiryNotifier;
 
 /**
  * @property int $id

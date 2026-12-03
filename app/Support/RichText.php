@@ -5,6 +5,7 @@ namespace App\Support;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
+use Illuminate\Support\Str;
 
 /**
  * Text from the admin's rich text editor.
@@ -60,7 +61,7 @@ class RichText
         return trim($out) ?: null;
     }
 
-    private static function scrub(DOMNode $node): void
+    protected static function scrub(DOMNode $node): void
     {
         foreach (iterator_to_array($node->childNodes) as $child) {
             if ($child instanceof DOMElement) {
@@ -126,6 +127,6 @@ class RichText
     {
         $plain = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '</li>', '</h2>', '</h3>'], ' ', (string) $text)))));
 
-        return $limit ? \Illuminate\Support\Str::limit($plain, $limit) : $plain;
+        return $limit ? Str::limit($plain, $limit) : $plain;
     }
 }

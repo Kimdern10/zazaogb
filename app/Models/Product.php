@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\RichText;
+use App\Support\StockPhotos;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -81,7 +83,7 @@ class Product extends Model
     {
         return once(function () {
             try {
-                return static::query()->published()->get();
+                return self::query()->published()->get();
             } catch (\Throwable) {
                 return new Collection;
             }
@@ -134,7 +136,7 @@ class Product extends Model
      */
     public function imageUrl(): ?string
     {
-        return $this->image ? asset($this->image) : \App\Support\StockPhotos::product($this->name);
+        return $this->image ? asset($this->image) : StockPhotos::product($this->name);
     }
 
     /**
@@ -214,6 +216,6 @@ class Product extends Model
      */
     public function descriptionHtml(): string
     {
-        return \App\Support\RichText::toHtml($this->description);
+        return RichText::toHtml($this->description);
     }
 }

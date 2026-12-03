@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Support\RichText;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class SiteController extends Controller
@@ -99,20 +100,21 @@ class SiteController extends Controller
      */
     public function sitemap(): Response
     {
+        /** @var Collection<int, array{loc: string, lastmod: string|null, priority: string}> $urls */
         $urls = collect(['home', 'about', 'values', 'metals.index', 'foundation', 'gallery', 'news.index', 'contact', 'privacy', 'terms'])
             ->map(fn (string $name) => ['loc' => route($name), 'lastmod' => null, 'priority' => $name === 'home' ? '1.0' : '0.7']);
 
         foreach (Product::menu() as $product) {
-            $urls->push(['loc' => route('metals.show', $product), 'lastmod' => $product->updated_at, 'priority' => '0.8']);
+            $urls->push(['loc' => route('metals.show', $product), 'lastmod' => $product->updated_at?->toAtomString(), 'priority' => '0.8']);
         }
         foreach (Post::query()->published()->get() as $post) {
-            $urls->push(['loc' => route('news.show', $post), 'lastmod' => $post->updated_at, 'priority' => '0.6']);
+            $urls->push(['loc' => route('news.show', $post), 'lastmod' => $post->updated_at?->toAtomString(), 'priority' => '0.6']);
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
         foreach ($urls as $url) {
             $xml .= '  <url><loc>'.e($url['loc']).'</loc>'
-                .($url['lastmod'] ? '<lastmod>'.$url['lastmod']->toAtomString().'</lastmod>' : '')
+                .($url['lastmod'] !== null ? '<lastmod>'.$url['lastmod'].'</lastmod>' : '')
                 .'<priority>'.$url['priority'].'</priority></url>'."\n";
         }
         $xml .= '</urlset>';

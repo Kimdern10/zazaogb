@@ -51,7 +51,7 @@ class SiteSeeder extends Seeder
                 'summary' => 'Gold doré and bullion from verified producers and refiners.',
                 'description' => "Gold (Au) is a precious metal prized for its rarity, lasting value and resistance to tarnish and corrosion. It is held as a store of value by investors and central banks and is also an essential material in electronics, dentistry and high-performance engineering.\n\nGold is traded in several forms, from doré bars produced at the mine site to refined bullion of investment grade purity. Purity, assay certification and chain-of-custody documentation are central to every gold transaction.",
                 'characteristics' => 'High Value • Corrosion Resistant • Excellent Conductivity • Highly Malleable',
-                'applications' => "Investment & Reserves • Jewellery • Electronics • Dentistry & Medical • Aerospace",
+                'applications' => 'Investment & Reserves • Jewellery • Electronics • Dentistry & Medical • Aerospace',
                 'sourcing' => 'We facilitate the sourcing and supply of gold doré and refined gold, connecting verified mines, refiners and authorised suppliers with qualified buyers, with assay and documentation reviewed before any transaction proceeds.',
                 'image' => null,
             ],

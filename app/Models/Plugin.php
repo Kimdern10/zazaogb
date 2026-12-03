@@ -28,13 +28,13 @@ class Plugin extends Model
     /**
      * All saved plugin rows, keyed by plugin key (loaded once per request).
      *
-     * @return Collection<string, Plugin>
+     * @return Collection<array-key, Plugin>
      */
     public static function loaded(): Collection
     {
         return once(function () {
             try {
-                return static::query()->get()->keyBy('key');
+                return self::query()->get()->keyBy('key');
             } catch (\Throwable) {
                 return new Collection;
             }

@@ -11,7 +11,6 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Support\PluginRegistry;
 use App\Support\SiteFiles;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller

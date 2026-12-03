@@ -165,7 +165,8 @@ class PluginRegistry
             return null;
         }
 
-        $label = $fields[$empty[0]]['label'] ?? $empty[0];
+        $firstEmpty = $empty[0] ?? '';
+        $label = $fields[$firstEmpty]['label'] ?? $firstEmpty;
 
         $label = trim(preg_replace('/\s*\(.*\)\s*/', ' ', $label));
 
@@ -751,7 +752,7 @@ class PluginRegistry
             }
         }
 
-        return json_encode(array_slice($clean, 0, 40), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return (string) json_encode(array_slice($clean, 0, 40), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /**
@@ -774,7 +775,10 @@ class PluginRegistry
      */
     public static function defaults(string $key): array
     {
-        return collect(static::get($key)['fields'] ?? [])
+        /** @var array<string, array<string, mixed>> $fields */
+        $fields = static::get($key)['fields'] ?? [];
+
+        return collect($fields)
             ->map(fn (array $field) => (string) ($field['default'] ?? ''))
             ->all();
     }

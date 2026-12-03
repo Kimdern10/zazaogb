@@ -23,7 +23,7 @@ class SpamGuard
     /**
      * @param  array<string, mixed>  $data  the enquiry fields, including the "website" trap
      * @param  int|null  $startedAt  unix time the form was shown
-     * @return array{0: string, 1: string|null}  [ok | silent | error, message]
+     * @return array{0: string, 1: string|null} [ok | silent | error, message]
      */
     public static function check(array $data, ?int $startedAt, string $ip): array
     {
@@ -101,7 +101,7 @@ class SpamGuard
     /**
      * @return array<int, string>
      */
-    private static function lines(string $value): array
+    protected static function lines(string $value): array
     {
         return array_values(array_filter(array_map('trim', preg_split('/\R|,/', $value) ?: [])));
     }

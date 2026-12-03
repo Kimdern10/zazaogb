@@ -36,7 +36,7 @@ class GalleryImage extends Model
     public static function ordered(): Collection
     {
         try {
-            return static::query()->orderBy('sort_order')->orderByDesc('id')->get();
+            return self::query()->orderBy('sort_order')->orderByDesc('id')->get();
         } catch (\Throwable) {
             return new Collection;
         }

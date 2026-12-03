@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\PluginRegistry;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -18,7 +19,7 @@ return new class extends Migration
                 DB::table('plugins')->insert([
                     'key' => $key,
                     'is_enabled' => true,
-                    'config' => json_encode(\App\Support\PluginRegistry::defaults($key)),
+                    'config' => json_encode(PluginRegistry::defaults($key)),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

@@ -68,12 +68,14 @@ class EnquiryNotifier
 
         return collect($addresses)
             ->map(fn ($address) => Str::lower(trim((string) $address)))
-            ->filter(fn ($address) => filter_var($address, FILTER_VALIDATE_EMAIL))
+            ->filter(fn (string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false)
             ->unique()->values()->all();
     }
 
     /**
      * Send a test message from the plugin settings page. Returns null on success or an error message.
+     *
+     * @param  array<string, string>  $config
      */
     public static function test(string $plugin, array $config): ?string
     {
@@ -111,7 +113,7 @@ class EnquiryNotifier
     /**
      * @param  array<string, string>  $config
      */
-    private static function whatsapp(array $config, string $text): void
+    protected static function whatsapp(array $config, string $text): void
     {
         $phone = preg_replace('/\D/', '', (string) ($config['phone'] ?? ''));
         $key = trim((string) ($config['api_key'] ?? ''));
@@ -131,7 +133,7 @@ class EnquiryNotifier
         }
     }
 
-    private static function whatsappText(Enquiry $enquiry): string
+    protected static function whatsappText(Enquiry $enquiry): string
     {
         return "📩 *New website enquiry*\n\n"
             ."*Name:* {$enquiry->name}\n"
@@ -144,7 +146,7 @@ class EnquiryNotifier
             .'Open: '.route('admin.enquiries.show', $enquiry);
     }
 
-    private static function attempt(callable $send): void
+    protected static function attempt(callable $send): void
     {
         try {
             $send();

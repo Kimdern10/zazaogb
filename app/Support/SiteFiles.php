@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Setting;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -41,7 +42,7 @@ class SiteFiles
      */
     public static function heroVideoSources(): array
     {
-        if (\App\Models\Setting::get('hero_mode') === 'photos') {
+        if (Setting::get('hero_mode') === 'photos') {
             return [];
         }
 

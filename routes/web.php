@@ -2,7 +2,14 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\SiteController;
+use App\Mail\EnquiryReceived;
+use App\Mail\NewEnquiryAlert;
+use App\Mail\TeamInvitation;
+use App\Models\Enquiry;
+use App\Models\Plugin;
+use App\Support\PluginRegistry;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,10 +33,10 @@ Route::middleware('coming-soon')->group(function () {
     Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 });
 
-Route::post('/newsletter', [\App\Http\Controllers\NewsletterController::class, 'store'])
+Route::post('/newsletter', [NewsletterController::class, 'store'])
     ->middleware('throttle:20,1')
     ->name('newsletter.subscribe');
-Route::get('/newsletter/unsubscribe/{token}', [\App\Http\Controllers\NewsletterController::class, 'unsubscribe'])
+Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])
     ->name('newsletter.unsubscribe');
 
 Route::post('/enquiry', [EnquiryController::class, 'store'])
@@ -82,17 +89,17 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
         // Preview the website's emails in the browser (administrators only).
         Route::get('emails/{type}', function (string $type) {
-            $enquiry = new \App\Models\Enquiry([
+            $enquiry = new Enquiry([
                 'name' => 'Ada Okafor', 'company' => 'Okafor Metals Ltd', 'email' => 'ada@example.com', 'phone' => '+234 800 000 0000',
                 'country' => 'Nigeria', 'product' => 'Copper Cathode', 'message' => "We need 500 MT of Grade A copper cathode, CIF Rotterdam, monthly for 12 months.\nPayment by SBLC.",
             ]);
             $enquiry->created_at = now();
-            $plugin = \App\Models\Plugin::active('enquiry-notifications') ?? \App\Support\PluginRegistry::defaults('enquiry-notifications');
+            $plugin = Plugin::active('enquiry-notifications') ?? PluginRegistry::defaults('enquiry-notifications');
 
             return match ($type) {
-                'enquiry-received' => new \App\Mail\EnquiryReceived($enquiry, $plugin),
-                'enquiry-alert' => new \App\Mail\NewEnquiryAlert($enquiry),
-                'team-invitation' => new \App\Mail\TeamInvitation(request()->user(), 'Copper-Atlas-4827-tq', request()->user()->name),
+                'enquiry-received' => new EnquiryReceived($enquiry, $plugin),
+                'enquiry-alert' => new NewEnquiryAlert($enquiry),
+                'team-invitation' => new TeamInvitation(request()->user(), 'Copper-Atlas-4827-tq', request()->user()->name),
                 'password-reset' => view('emails.password-reset', ['url' => url('/reset-password/example-token'), 'name' => request()->user()->name, 'minutes' => 60]),
                 default => abort(404),
             };

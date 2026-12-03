@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Plugin;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -94,7 +95,7 @@ class MetalPrices
      * @param  array<string, mixed>|null  $old
      * @return array<string, mixed>
      */
-    private static function fetch(string $key, ?array $old): array
+    protected static function fetch(string $key, ?array $old): array
     {
         $sameKey = $old && ($old['key'] ?? null) === md5($key);
         $base = [
@@ -148,7 +149,7 @@ class MetalPrices
      * @param  array<string, string>  $config
      * @return array<int, array{name: string, price: string, unit: string, change: float|null, lme: bool}>
      */
-    private static function manual(array $config): array
+    protected static function manual(array $config): array
     {
         return collect(PluginRegistry::rows($config, 'manual_prices'))->map(function (array $row) {
             $price = trim((string) ($row['price'] ?? ''));
@@ -170,7 +171,7 @@ class MetalPrices
      * @param  array<string, string>  $config
      * @return array<int, array{name: string, price: string, unit: string, change: float|null, lme: bool}>
      */
-    private static function demo(array $config): array
+    protected static function demo(array $config): array
     {
         $sample = [
             'lme_copper' => [9850, 0.62], 'lme_aluminum' => [2640, -0.35], 'lme_zinc' => [2910, 0.18], 'lme_nickel' => [15420, -1.04],
@@ -187,7 +188,7 @@ class MetalPrices
         return $items;
     }
 
-    private static function money(float $value): string
+    protected static function money(float $value): string
     {
         return '$'.number_format($value, $value >= 1000 ? 0 : 2);
     }
@@ -213,7 +214,7 @@ class MetalPrices
             return 'Last attempt failed: '.$stored['error'];
         }
 
-        return ! empty($stored['fetched_at']) ? 'Prices last updated '.\Carbon\Carbon::createFromTimestamp($stored['fetched_at'])->diffForHumans().'.' : null;
+        return ! empty($stored['fetched_at']) ? 'Prices last updated '.Carbon::createFromTimestamp($stored['fetched_at'])->diffForHumans().'.' : null;
     }
 
     public static function enabled(): bool

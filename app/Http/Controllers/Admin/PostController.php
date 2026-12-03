@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use App\Support\ImageOptimizer;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -69,7 +71,7 @@ class PostController extends Controller
 
         $data['is_published'] = $request->boolean('is_published');
         unset($data['image']);
-        $data['body'] = \App\Support\RichText::clean($data['body'] ?? null);
+        $data['body'] = RichText::clean($data['body'] ?? null);
 
         if ($request->boolean('remove_image')) {
             static::deleteImage($post->image);
@@ -77,7 +79,7 @@ class PostController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $saved = \App\Support\ImageOptimizer::store($request->file('image'), 'uploads/news', $data['slug'].'-'.time());
+            $saved = ImageOptimizer::store($request->file('image'), 'uploads/news', $data['slug'].'-'.time());
             static::deleteImage($post->image);
             $data['image'] = $saved;
         }

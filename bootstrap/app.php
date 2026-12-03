@@ -18,12 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'coming-soon' => ComingSoon::class,
         ]);
-
-        // While testing on your own computer, trust tunnels such as ngrok, so pages opened
-        // through their https:// link load styles and images over https too.
-        if (env('APP_ENV') === 'local') {
-            $middleware->trustProxies(at: '*');
-        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

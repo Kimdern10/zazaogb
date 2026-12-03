@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Once;
+use Illuminate\Support\Str;
 
 /**
  * Simple key/value store for the company details shown on the website.
@@ -149,7 +150,8 @@ class Setting extends Model
     {
         $rows = json_decode((string) static::get($key), true);
         if (! is_array($rows)) {
-            $rows = json_decode((string) (self::DEFAULTS[$key] ?? '[]'), true) ?: [];
+            $rows = json_decode((string) (self::DEFAULTS[$key] ?? '[]'), true);
+            $rows = is_array($rows) ? $rows : [];
         }
 
         return array_values(array_filter($rows, 'is_array'));
@@ -160,6 +162,7 @@ class Setting extends Model
      */
     public static function cleanList(string $key, ?string $json): string
     {
+        /** @var array<int, string> $fields */
         $fields = self::LISTS[$key] ?? [];
         $rows = json_decode((string) $json, true);
         $clean = [];
@@ -167,24 +170,25 @@ class Setting extends Model
             if (! is_array($row)) {
                 continue;
             }
+            /** @var array<string, string> $item */
             $item = [];
             foreach ($fields as $field) {
                 $item[$field] = trim(strip_tags((string) ($row[$field] ?? '')));
             }
-            $main = $item[$fields[1]] ?? '';
+            $main = $item[$fields[1] ?? ''] ?? '';
             if ($key === 'faq_items') {
-                $main = $item['q'];
+                $main = $item['q'] ?? '';
             }
             if ($main === '') {
                 continue;
             }
             if ($key === 'product_groups') {
-                $item['key'] = \Illuminate\Support\Str::slug($item['key'] ?: $item['label']) ?: 'group-'.count($clean);
+                $item['key'] = Str::slug(($item['key'] ?? '') ?: ($item['label'] ?? '')) ?: 'group-'.count($clean);
             }
             $clean[] = $item;
         }
 
-        return json_encode(array_slice($clean, 0, 40), JSON_UNESCAPED_UNICODE);
+        return (string) json_encode(array_slice($clean, 0, 40), JSON_UNESCAPED_UNICODE);
     }
 
     public static function get(string $key, ?string $default = null): ?string

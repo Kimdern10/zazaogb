@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\GalleryImage;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -41,7 +42,7 @@ class GalleryController extends Controller
 
         foreach ($request->file('photos') as $file) {
             GalleryImage::create([
-                'image' => \App\Support\ImageOptimizer::store($file, 'uploads/gallery', Str::random(10).'-'.time()),
+                'image' => ImageOptimizer::store($file, 'uploads/gallery', Str::random(10).'-'.time()),
                 'caption' => $request->input('caption'),
                 'sort_order' => ++$order,
             ]);

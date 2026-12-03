@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Models\ActivityLog;
+use App\Models\Setting;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -31,13 +33,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // While testing on your own computer, trust tunnels such as ngrok, so pages opened
+        // through their https:// link load styles and images over https too.
+        if ($this->app->environment('local')) {
+            TrustProxies::at('*');
+        }
+
         $this->configureDefaults();
         $this->watchActivity();
 
         // Password reset email in the ZazaOGB style.
         ResetPassword::toMailUsing(function ($user, string $token): MailMessage {
             $url = url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
-            $company = \App\Models\Setting::get('company_name') ?: config('app.name');
+            $company = Setting::get('company_name') ?: config('app.name');
 
             return (new MailMessage)
                 ->subject("Reset your {$company} admin password")

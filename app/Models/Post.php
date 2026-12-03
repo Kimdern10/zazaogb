@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Support\RichText;
 use App\Support\StockPhotos;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * A news article or market update.
@@ -17,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $excerpt
  * @property string|null $body
  * @property string|null $image
- * @property \Illuminate\Support\Carbon|null $published_at
+ * @property Carbon|null $published_at
  * @property bool $is_published
  */
 class Post extends Model
@@ -54,7 +56,7 @@ class Post extends Model
     public static function latestPublished(int $limit = 3): Collection
     {
         try {
-            return static::query()->published()->limit($limit)->get();
+            return self::query()->published()->limit($limit)->get();
         } catch (\Throwable) {
             return new Collection;
         }
@@ -83,6 +85,6 @@ class Post extends Model
      */
     public function bodyHtml(): string
     {
-        return \App\Support\RichText::toHtml($this->body);
+        return RichText::toHtml($this->body);
     }
 }

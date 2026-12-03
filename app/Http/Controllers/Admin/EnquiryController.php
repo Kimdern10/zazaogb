@@ -41,6 +41,9 @@ class EnquiryController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF"); // so Excel shows accents and symbols correctly
             fputcsv($out, ['Date', 'Name', 'Company', 'Email', 'Phone / WhatsApp', 'Country', 'Product', 'Message', 'Read']);
 
@@ -67,7 +70,7 @@ class EnquiryController extends Controller
     /**
      * Stop spreadsheet formulas sneaking in through the form (e.g. a name starting with "=").
      */
-    private static function cell(?string $value): string
+    protected static function cell(?string $value): string
     {
         $value = (string) $value;
 

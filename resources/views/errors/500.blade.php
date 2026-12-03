@@ -1,0 +1,1 @@
+@include('errors.zaza', ['code' => 500, 'title' => 'Something went wrong on our side', 'text' => 'We\'re sorry, an unexpected error occurred. Our team has been notified. Please try again in a moment.'])

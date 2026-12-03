@@ -158,11 +158,21 @@ class Setting extends Model
     }
 
     /**
+     * The fields of one list setting (e.g. faq_items => q, a).
+     *
+     * @return list<string>
+     */
+    protected static function listFields(string $key): array
+    {
+        return self::LISTS[$key] ?? [];
+    }
+
+    /**
      * Tidy a list sent from the admin: keep only known fields, plain text, no empty rows.
      */
     public static function cleanList(string $key, ?string $json): string
     {
-        $fields = array_values(self::LISTS[$key] ?? []);
+        $fields = self::listFields($key);
         $rows = json_decode((string) $json, true);
         $clean = [];
         foreach (is_array($rows) ? $rows : [] as $row) {

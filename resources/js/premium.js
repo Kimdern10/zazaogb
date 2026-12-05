@@ -102,6 +102,15 @@ document.addEventListener('livewire:navigate', (e) => {
     clearTimeout(curtainSafety);
     curtainSafety = setTimeout(dropCurtain, 4000);
 });
+/** Close the curtain before a normal (full) page load. Returns false when there is no curtain. */
+window.zazaCurtainCover = () => {
+    if (!curtain) return false;
+    curtain.classList.remove('is-leaving');
+    curtain.classList.add('is-covering');
+    clearTimeout(curtainSafety);
+    curtainSafety = setTimeout(dropCurtain, 4000);
+    return true;
+};
 /**
  * Going Back, Livewire puts back its saved copy of the page, taken while the curtain was covering it.
  * That copy brings a second, frozen curtain with it: remove every curtain except the real one.

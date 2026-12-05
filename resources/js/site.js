@@ -59,9 +59,7 @@ if (new URLSearchParams(location.search).has('plugin-preview')) {
 }
 
 document.addEventListener('click', (event) => {
-    if (!window.Livewire?.navigate || event.defaultPrevented || event.button !== 0) return;
-    // Chat widgets and custom code live outside the page content; normal page loads keep them on screen.
-    if (root.hasAttribute('data-full-reload')) return;
+    if (event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     const link = event.target.closest('a[href]');
@@ -71,7 +69,16 @@ document.addEventListener('click', (event) => {
     if (url.origin !== location.origin || SKIP_PATHS.test(url.pathname)) return;
     if (/\.(pdf|jpe?g|png|webp|svg|mp4|webm|zip)$/i.test(url.pathname)) return;
     if (url.pathname === location.pathname && url.search === location.search && url.hash) return; // same-page anchor
-    if (isTranslated()) return; // translated pages need a full reload to stay translated
+
+    // Google ads, chat widgets and custom code need normal page loads (and so do translated pages).
+    // The curtain still closes over the old page; the loading screen then opens the new one.
+    if (root.hasAttribute('data-full-reload') || isTranslated() || !window.Livewire?.navigate) {
+        if (typeof window.zazaCurtainCover === 'function' && window.zazaCurtainCover()) {
+            event.preventDefault();
+            setTimeout(() => location.assign(url.href), 420);
+        }
+        return;
+    }
 
     event.preventDefault();
     window.Livewire.navigate(url.href);

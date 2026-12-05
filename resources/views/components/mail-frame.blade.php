@@ -6,7 +6,7 @@
 @php
     $mailCompany = \App\Models\Setting::get('company_name') ?: config('app.name');
     $mailSite = preg_replace('#^https?://#', '', rtrim(url('/'), '/'));
-    $logoPath = public_path('images/zazaogb-logo-mono.png');
+    $logoPath = public_path('images/zazaogb-logo-email-color.png');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -24,15 +24,21 @@
     <tr><td align="center" style="padding:36px 14px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border-radius:16px;overflow:hidden;">
 
-            {{-- Gold banner --}}
-            <tr><td align="center" style="background:#e2b230;padding:34px 32px 36px;border-radius:16px 16px 0 0;">
+            {{-- Logo on white (the full-colour logo needs a light background) --}}
+            <tr><td align="center" style="background:#ffffff;padding:30px 32px 24px;border-radius:16px 16px 0 0;">
                 <a href="{{ url('/') }}" style="text-decoration:none;">
-                    <img src="{{ isset($message) && is_file($logoPath) ? $message->embed($logoPath) : asset('images/zazaogb-logo-mono.png') }}" alt="{{ $mailCompany }}" width="190" style="display:block;width:190px;height:auto;border:0;">
+                    <img src="{{ isset($message) && is_file($logoPath) ? $message->embed($logoPath) : asset('images/zazaogb-logo-email-color.png') }}" alt="{{ $mailCompany }}" width="240" style="display:block;width:240px;max-width:100%;height:auto;border:0;">
                 </a>
-                @if ($heading)
-                    <h1 style="margin:26px 0 0;font-size:28px;line-height:34px;font-weight:bold;letter-spacing:-0.4px;color:#0e0f12;">{{ $heading }}</h1>
-                @endif
             </td></tr>
+
+            {{-- Gold banner with the email's heading --}}
+            @if ($heading)
+                <tr><td align="center" style="background:#e2b230;padding:26px 32px 28px;">
+                    <h1 style="margin:0;font-size:28px;line-height:34px;font-weight:bold;letter-spacing:-0.4px;color:#0e0f12;">{{ $heading }}</h1>
+                </td></tr>
+            @else
+                <tr><td style="background:#e2b230;height:6px;font-size:0;line-height:0;">&nbsp;</td></tr>
+            @endif
 
             {{-- Body --}}
             <tr><td align="center" style="padding:36px 40px 34px;text-align:center;">

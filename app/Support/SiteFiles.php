@@ -38,7 +38,7 @@ class SiteFiles
         }
 
         // A smaller WebP copy of the same frame loads faster; used only when it is not older than the JPG.
-        $webp = preg_replace('/\.jpg$/', '.webp', self::HERO_POSTER);
+        $webp = 'images/site/hero-video-poster.webp';
         if (is_file(public_path($webp)) && filemtime(public_path($webp)) >= filemtime($path)) {
             return asset($webp).'?v='.filemtime(public_path($webp));
         }

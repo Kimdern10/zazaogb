@@ -23,7 +23,7 @@ return new class extends Migration
             if (! empty(json_decode((string) ($config['banners'] ?? ''), true))) {
                 return $config; // real banners already added
             }
-            $config['banners'] = json_encode([
+            $config['banners'] = (string) json_encode([
                 ['title' => 'Sample banner (above the footer)', 'placement' => 'footer', 'image' => '/images/ads/sample-wide.svg', 'starts' => '', 'ends' => '', 'link' => '/contact#enquiry'],
                 ['title' => 'Sample banner (beside product details)', 'placement' => 'product', 'image' => '/images/ads/sample-box.svg', 'starts' => '', 'ends' => '', 'link' => '/contact#enquiry'],
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

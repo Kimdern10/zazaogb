@@ -9,7 +9,7 @@
 <div class="grid gap-12 md:grid-cols-2 md:gap-8">
     @foreach ($offices as $i => $office)
         <div data-reveal style="--delay: {{ $i * 100 }}ms" x-data x-intersect.once="$el.classList.add('is-visible')">
-            <x-site-photo :name="$office['photo']" :label="$office['city']" class="aspect-[16/8] w-full" />
+            <x-site-photo :name="$office['photo']" :label="$office['city']" sizes="(min-width: 768px) 50vw, 100vw" class="aspect-[16/8] w-full" />
             <p class="mt-6 inline-block bg-brand-400 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">{{ $office['title'] }}</p>
             <h3 class="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{{ $office['city'] }}</h3>
             <p class="mt-3 leading-relaxed text-slate-600">{{ $office['address'] }}</p>

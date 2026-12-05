@@ -37,6 +37,29 @@
 
     @include('admin.partials.status')
 
+    {{-- Passkey prompt: shown until this admin adds a fingerprint / Face ID passkey (hidden if the browser can't do passkeys). --}}
+    @if (\Laravel\Fortify\Features::canManagePasskeys() && auth()->user()->passkeys()->doesntExist())
+        <div x-data="{ show: false }"
+             x-init="show = !! (window.PublicKeyCredential) && localStorage.getItem('zaza-passkey-later') !== '1'"
+             x-show="show" x-cloak
+             class="adm-card mb-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between" style="border-left: 4px solid var(--color-brand-400, #e2b230)">
+            <div class="flex items-start gap-4">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-ink text-brand-400">
+                    <x-svg-icon name="shield" class="size-5" />
+                </span>
+                <div>
+                    <p class="font-semibold text-ink">Sign in with your fingerprint or Face ID</p>
+                    <p class="mt-0.5 text-slate-500">Add a passkey to this device so you can log in without typing your password. It is faster and safer.</p>
+                </div>
+            </div>
+            <div class="flex shrink-0 gap-2">
+                <a href="{{ route('security.edit') }}#passkeys" class="ah-btn ah-btn--brand">Set it up</a>
+                <button type="button" class="ah-btn ah-btn--ghost"
+                        x-on:click="localStorage.setItem('zaza-passkey-later', '1'); show = false">Later</button>
+            </div>
+        </div>
+    @endif
+
     {{-- Key numbers --}}
     <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         @foreach ($kpis as $k => [$label, $value, $sub, $icon, $yellow, $url])

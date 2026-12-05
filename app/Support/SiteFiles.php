@@ -33,8 +33,17 @@ class SiteFiles
     public static function heroPosterUrl(): ?string
     {
         $path = public_path(self::HERO_POSTER);
+        if (self::heroVideoUrl() === null || ! is_file($path)) {
+            return null;
+        }
 
-        return self::heroVideoUrl() !== null && is_file($path) ? asset(self::HERO_POSTER).'?v='.filemtime($path) : null;
+        // A smaller WebP copy of the same frame loads faster; used only when it is not older than the JPG.
+        $webp = preg_replace('/\.jpg$/', '.webp', self::HERO_POSTER);
+        if (is_file(public_path($webp)) && filemtime(public_path($webp)) >= filemtime($path)) {
+            return asset($webp).'?v='.filemtime(public_path($webp));
+        }
+
+        return asset(self::HERO_POSTER).'?v='.filemtime($path);
     }
 
     /**
@@ -84,7 +93,7 @@ class SiteFiles
 
     public static function deleteHeroVideo(): void
     {
-        File::delete([public_path('images/site/hero-video.mp4'), public_path('images/site/hero-video.webm'), public_path(self::HERO_POSTER), public_path('images/site/hero-video-mobile.mp4')]);
+        File::delete([public_path('images/site/hero-video.mp4'), public_path('images/site/hero-video.webm'), public_path(self::HERO_POSTER), public_path('images/site/hero-video-poster.webp'), public_path('images/site/hero-video-mobile.mp4')]);
     }
 
     public static function profileUrl(): ?string

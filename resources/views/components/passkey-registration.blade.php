@@ -66,7 +66,7 @@
     }"
 >
     <template x-if="!supported">
-        <flux:text>{{ __('Passkeys are not supported in this browser.') }}</flux:text>
+        <flux:text>{{ __('This browser cannot save passkeys. Open the admin in Chrome, Safari or Edge on a device with a fingerprint reader, Face ID or Windows Hello.') }}</flux:text>
     </template>
 
     <template x-if="supported && !showForm">
@@ -76,7 +76,7 @@
                 icon="plus"
                 x-on:click="showForm = true"
             >
-                {{ __('Add passkey') }}
+                {{ __('Add fingerprint / Face ID') }}
             </flux:button>
         </div>
     </template>
@@ -91,7 +91,7 @@
                 x-ref="passkeyNameInput"
                 x-init="$nextTick(() => $refs.passkeyNameInput?.focus())"
             />
-            <flux:text class="!mt-1">{{ __('Give this passkey a name to help you identify it later.') }}</flux:text>
+            <flux:text class="!mt-1">{{ __('Give it a name, then press Continue. Your phone or computer will ask for your fingerprint, face or PIN.') }}</flux:text>
 
             <p x-show="error" x-text="error" x-cloak class="text-sm text-red-600 dark:text-red-400"></p>
 
@@ -101,7 +101,7 @@
                     x-on:click="register()"
                     x-bind:disabled="loading || !name.trim()"
                 >
-                    <span x-show="!loading">{{ __('Register passkey') }}</span>
+                    <span x-show="!loading">{{ __('Continue') }}</span>
                     <span x-show="loading" x-cloak>{{ __('Registering...') }}</span>
                 </flux:button>
                 <flux:button

@@ -16,7 +16,7 @@
         </header>
 
         <div class="mx-auto max-w-5xl px-5 pt-12">
-            <img src="{{ $post->imageUrl() }}" alt="" class="aspect-[16/8] w-full object-cover">
+            <img src="{{ $post->imageUrl() }}" alt="" fetchpriority="high" decoding="async" class="aspect-[16/8] w-full object-cover">
         </div>
 
         <div class="mx-auto max-w-3xl px-5 py-14">

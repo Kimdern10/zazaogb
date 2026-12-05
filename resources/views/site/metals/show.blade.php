@@ -25,7 +25,7 @@
             </div>
             <div class="border border-line bg-white">
                 @if ($product->imageUrl())
-                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="aspect-[4/3] w-full object-cover">
+                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" fetchpriority="high" decoding="async" class="aspect-[4/3] w-full object-cover">
                 @else
                     <div class="metal-tile flex aspect-[4/3] items-center justify-center" style="--tile: {{ $product->tileColor() }}">
                         <span class="text-[8rem] font-semibold leading-none text-ink">{{ $product->symbol() }}</span>

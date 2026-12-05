@@ -273,8 +273,8 @@ new #[Title('Security settings')] class extends Component {
         {{-- @chisel-passkeys --}}
         @if ($canManagePasskeys)
             <section class="mt-12">
-                <flux:heading>{{ __('Passkeys') }}</flux:heading>
-                <flux:subheading>{{ __('Manage your passkeys for passwordless sign-in') }}</flux:subheading>
+                <flux:heading id="passkeys">{{ __('Passkeys (fingerprint / Face ID)') }}</flux:heading>
+                <flux:subheading>{{ __('Sign in with your fingerprint, Face ID or Windows Hello instead of typing your password.') }}</flux:subheading>
 
                 <div class="mt-6 flex flex-col w-full mx-auto space-y-6 text-sm" wire:cloak>
                     <div class="border rounded-lg border-zinc-200 dark:border-zinc-700 overflow-hidden">
@@ -316,7 +316,7 @@ new #[Title('Security settings')] class extends Component {
                                     <flux:icon.key class="size-7 text-zinc-400 dark:text-zinc-500" />
                                 </div>
                                 <p class="font-medium">{{ __('No passkeys yet') }}</p>
-                                <flux:text class="mt-1">{{ __('Add a passkey to sign in without a password') }}</flux:text>
+                                <flux:text class="mt-1">{{ __('Add one on each phone or computer you use to sign in.') }}</flux:text>
                             </div>
                         @endforelse
                     </div>

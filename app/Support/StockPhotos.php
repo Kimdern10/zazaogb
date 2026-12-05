@@ -64,6 +64,27 @@ class StockPhotos
         return self::section($name, $width);
     }
 
+    /** Widths the website serves stock photos at, so phones get small files and big screens sharp ones. */
+    public const WIDTHS = [640, 900, 1200, 1600];
+
+    /**
+     * "srcset" list for a section's stock photo (the browser picks the right size for the screen),
+     * or null when the admin has uploaded their own photo for it.
+     */
+    public static function srcset(string $name): ?string
+    {
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
+            if (is_file(public_path("images/site/{$name}.{$extension}"))) {
+                return null;
+            }
+        }
+        if (! isset(self::SECTIONS[$name])) {
+            return null;
+        }
+
+        return collect(self::WIDTHS)->map(fn (int $width) => self::url(self::SECTIONS[$name], $width).' '.$width.'w')->implode(', ');
+    }
+
     public static function section(string $name, int $width = 2000): ?string
     {
         return isset(self::SECTIONS[$name]) ? self::url(self::SECTIONS[$name], $width) : null;
@@ -178,8 +199,7 @@ class StockPhotos
             $widths = match ($name) {
                 'hero' => [640, 828, 1080, 1280, 1600],
                 'hero-2', 'hero-3' => [1600],
-                'banner' => [900, 1200, 1600],
-                default => [1600],
+                default => self::WIDTHS,
             };
             foreach ($widths as $w) {
                 $list[] = [$id, $w];

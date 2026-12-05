@@ -1,6 +1,6 @@
 {{-- Banner at the top of inner pages. Needs $heading; optional $eyebrow, $text, $crumbs (label => url), $photo (file name in public/images/site). --}}
 <section class="relative isolate overflow-hidden bg-[#2a2d33]">
-    <x-site-photo :name="$photo ?? 'banner'" fallback="hero" label="" class="absolute inset-0 -z-20 size-full" />
+    <x-site-photo :name="$photo ?? 'banner'" fallback="hero" label="" eager class="absolute inset-0 -z-20 size-full" />
     <div class="absolute inset-0 -z-10 bg-linear-to-r from-[#0a0c10]/80 via-[#0a0c10]/55 to-[#0a0c10]/20" aria-hidden="true"></div>
     <div class="mx-auto max-w-7xl px-5 py-20 text-white sm:py-24 lg:px-8">
         <nav class="flex flex-wrap items-center gap-2 text-sm text-white/75" aria-label="Breadcrumb">

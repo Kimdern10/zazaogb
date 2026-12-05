@@ -59,10 +59,11 @@
     <link rel="icon" href="{{ asset('images/zazaogb-icon.png') }}" type="image/png">
     <link rel="apple-touch-icon" href="{{ asset('images/zazaogb-icon.png') }}">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{-- Speed: the font loads without holding up the page (text shows straight away in a similar system font). --}}
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
     {{-- Speed: the website only uses Inter, so the admin's extra fonts (@fonts) are not loaded here. --}}
     <script>
         // Show the branded loading screen only on the first page of a visit.

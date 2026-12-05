@@ -37,3 +37,6 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# Stock photos are downloaded by the site itself on each server (php artisan cache photos), not kept in Git
+/public/images/stock

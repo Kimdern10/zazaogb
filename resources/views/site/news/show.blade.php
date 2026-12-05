@@ -21,6 +21,7 @@
 
         <div class="mx-auto max-w-3xl px-5 py-14">
             <div class="rich-text text-lg leading-relaxed text-slate-700">{!! $post->bodyHtml() !!}</div>
+            @include('plugins._slot', ['pluginSlot' => 'ad-article'])
             <div class="mt-10 border-t border-line pt-8">
                 <a href="{{ route('news.index') }}" class="link-more"><x-svg-icon name="arrow-left" class="size-4" /> All news</a>
             </div>

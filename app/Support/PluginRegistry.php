@@ -98,6 +98,8 @@ class PluginRegistry
         'search-verification' => ['google', 'bing', 'yandex', 'pinterest'],
         'custom-code' => ['head_code', 'footer_code'],
         'certifications' => ['items'],
+        'google-adsense' => ['publisher_id'],
+        'banner-ads' => ['banners'],
     ];
 
     /** Plugins that need every setting in NEEDS (the rest need just one). */
@@ -134,10 +136,12 @@ class PluginRegistry
         'quote-buttons' => '"Request a quote" on product cards, and a quote bar on product pages (phones)',
         'image-optimizer' => 'Works behind the scenes when you upload photos in the admin',
         'activity-log' => 'Admin → Activity log (Administrators only)',
+        'google-adsense' => 'Ad spaces on the home page (between sections), under news stories, beside product details and above the footer. Your ads.txt is at /ads.txt',
+        'banner-ads' => 'Your banners on the home page, under news stories, beside product details or above the footer (you choose for each banner)',
     ];
 
     /** Plugins that load an outside widget which a smooth page change would wipe out. */
-    public const NEEDS_FULL_RELOAD = ['live-chat', 'tidio', 'crisp-chat', 'calendly', 'custom-code'];
+    public const NEEDS_FULL_RELOAD = ['google-adsense', 'live-chat', 'tidio', 'crisp-chat', 'calendly', 'custom-code'];
 
     /**
      * The label of the first missing setting a plugin needs, or null when it has everything.
@@ -149,6 +153,9 @@ class PluginRegistry
         $needs = str_starts_with($key, 'custom-') ? ['code'] : (self::NEEDS[$key] ?? []);
         if ($key === 'newsletter' && ($values['provider'] ?? 'site') === 'site') {
             return null; // saved on the website: nothing to set up
+        }
+        if ($key === 'google-adsense' && ($values['mode'] ?? '') === 'test') {
+            return null; // Test mode shows grey ad spaces without an AdSense account
         }
         if ($key === 'metal-prices' && ($values['source'] ?? '') === 'demo') {
             return null; // Test mode shows sample prices without a key
@@ -444,6 +451,67 @@ class PluginRegistry
             ],
 
             /* ------------------------------------------------------------------
+             | Advertising
+             * ------------------------------------------------------------------ */
+
+            'google-adsense' => [
+                'category' => 'Advertising',
+                'name' => 'Google AdSense',
+                'description' => 'Earn money from Google ads. Paste your AdSense publisher ID and choose auto ads, or add an ad unit ID for each ad space. Your ads.txt file is created for you at /ads.txt. Test mode shows grey boxes where the ads will go, without an AdSense account.',
+                'icon' => 'banknote',
+                'enabled' => false,
+                'slots' => [
+                    'head' => 'plugins.google-adsense',
+                    'ad-home' => 'plugins.google-adsense',
+                    'ad-article' => 'plugins.google-adsense',
+                    'ad-product' => 'plugins.google-adsense',
+                    'ad-footer' => 'plugins.google-adsense',
+                ],
+                'fields' => [
+                    'mode' => ['label' => 'How ads are shown', 'type' => 'select', 'options' => ['auto' => 'Auto ads: Google picks the best places (turn on Auto ads in AdSense too)', 'units' => 'Only in my ad spaces below (uses the ad unit IDs)', 'both' => 'Auto ads and my ad spaces', 'test' => 'Test mode: grey boxes show where ads will go (no real ads)'], 'default' => 'test'],
+                    'publisher_id' => ['label' => 'AdSense publisher ID (looks like ca-pub-1234567890123456: AdSense → Account → Account information)', 'type' => 'text', 'default' => ''],
+                    'slot_home' => ['label' => 'Ad unit ID for the home page space (numbers only, e.g. 1234567890; leave empty for no ad there)', 'type' => 'text', 'default' => ''],
+                    'slot_article' => ['label' => 'Ad unit ID under news stories', 'type' => 'text', 'default' => ''],
+                    'slot_product' => ['label' => 'Ad unit ID beside product details', 'type' => 'text', 'default' => ''],
+                    'slot_footer' => ['label' => 'Ad unit ID above the footer (every page)', 'type' => 'text', 'default' => ''],
+                    'consent' => ['label' => 'When to load ads', 'type' => 'select', 'options' => ['always' => 'Straight away', 'after' => 'Only after the visitor clicks Accept on the cookie banner'], 'default' => 'always'],
+                    'label' => ['label' => 'Small label above each ad space', 'type' => 'text', 'default' => 'Advertisement'],
+                    'ads_txt_extra' => ['label' => 'Extra lines for ads.txt (optional, one per line, for other ad networks)', 'type' => 'textarea', 'default' => ''],
+                ],
+            ],
+
+            'banner-ads' => [
+                'category' => 'Advertising',
+                'name' => 'Banner Ads',
+                'description' => 'Sell or show your own banner adverts: upload a picture, add a link, pick where it shows and (optionally) the dates it runs. When several banners share a place, a different one shows each time a page opens.',
+                'icon' => 'megaphone',
+                'enabled' => false,
+                'slots' => [
+                    'ad-home' => 'plugins.banner-ads',
+                    'ad-article' => 'plugins.banner-ads',
+                    'ad-product' => 'plugins.banner-ads',
+                    'ad-footer' => 'plugins.banner-ads',
+                ],
+                'fields' => [
+                    'label' => ['label' => 'Small label above each banner (empty for none)', 'type' => 'text', 'default' => 'Sponsored'],
+                    'new_tab' => ['label' => 'Open banner links', 'type' => 'select', 'options' => ['on' => 'In a new tab', 'off' => 'In the same tab'], 'default' => 'on'],
+                    'banners' => ['label' => 'Banners (best sizes: 1200 x 200 for wide places, 600 x 500 beside product details)', 'type' => 'list', 'add' => 'Add a banner', 'columns' => [
+                        'title' => ['Name (advertiser or campaign, also read out to blind visitors)', 'input'],
+                        'placement' => ['Show it', 'select', [
+                            'footer' => 'Above the footer, every page',
+                            'home' => 'Home page, between sections',
+                            'article' => 'Under news stories',
+                            'product' => 'Beside product details',
+                        ]],
+                        'image' => ['Banner picture', 'upload'],
+                        'starts' => ['Start date (optional)', 'date'],
+                        'ends' => ['End date (optional)', 'date'],
+                        'link' => ['Link when clicked (optional, e.g. https://advertiser.com)', 'input'],
+                    ], 'default' => ''],
+                ],
+            ],
+
+            /* ------------------------------------------------------------------
              | Plugin library: switch on and fill in an ID, no code needed.
              * ------------------------------------------------------------------ */
 
@@ -732,7 +800,7 @@ class PluginRegistry
     /**
      * Tidy a list sent from the admin: known columns only, plain text, no empty rows.
      *
-     * @param  array<string, array{0: string, 1: string}>  $columns
+     * @param  array<string, array{0: string, 1: string, 2?: array<string, string>}>  $columns
      */
     public static function cleanRows(array $columns, ?string $json): string
     {
@@ -744,8 +812,16 @@ class PluginRegistry
                 continue;
             }
             $item = [];
-            foreach (array_keys($columns) as $column) {
-                $item[$column] = mb_substr(trim(strip_tags((string) ($row[$column] ?? ''))), 0, 500);
+            foreach ($columns as $column => $options) {
+                $value = mb_substr(trim(strip_tags((string) ($row[$column] ?? ''))), 0, 500);
+                if ($options[1] === 'select') {
+                    $choices = array_keys($options[2] ?? []);
+                    $value = in_array($value, $choices, true) ? $value : (string) ($choices[0] ?? '');
+                }
+                if ($options[1] === 'date' && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+                    $value = '';
+                }
+                $item[$column] = $value;
             }
             if ($item[$first] !== '') {
                 $clean[] = $item;

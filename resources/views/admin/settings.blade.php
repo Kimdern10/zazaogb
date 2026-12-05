@@ -165,7 +165,39 @@
 
         {{-- Video and company profile --}}
         <div x-show="tab === 'photos'" x-cloak class="grid gap-6 lg:grid-cols-2">
-            <div class="adm-card space-y-4 p-6" x-data="{ removed: false }">
+            <div class="adm-card space-y-4 p-6" x-data="{
+                    removed: false,
+                    {{-- Grabs the first frame of the chosen video, so the home page can show it while the video loads (no photo-then-video jump). --}}
+                    async grabFirstFrame(event) {
+                        const out = this.$refs.poster;
+                        out.value = '';
+                        const file = event.target.files[0];
+                        if (! file || ! window.DataTransfer) return;
+                        const video = document.createElement('video');
+                        video.muted = true; video.playsInline = true; video.preload = 'auto';
+                        video.src = URL.createObjectURL(file);
+                        try {
+                            await new Promise((resolve, reject) => { video.onloadeddata = resolve; video.onerror = reject; setTimeout(reject, 10000) });
+                            video.currentTime = 0;
+                            await new Promise((resolve) => { video.onseeked = resolve; setTimeout(resolve, 1500) });
+                            const width = Math.min(1600, video.videoWidth);
+                            if (! width) return;
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = Math.round(width * video.videoHeight / video.videoWidth);
+                            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+                            if (! blob) return;
+                            const files = new DataTransfer();
+                            files.items.add(new File([blob], 'hero-video-poster.jpg', { type: 'image/jpeg' }));
+                            out.files = files.files;
+                        } catch (error) {
+                            // No first frame: the stock photo shows while the video loads instead.
+                        } finally {
+                            URL.revokeObjectURL(video.src);
+                        }
+                    },
+                }">
                 <h2 class="font-semibold text-ink">Top of the home page</h2>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach (['video' => ['Video', 'A silent looping video'], 'photos' => ['Photo slideshow', 'The three slideshow photos']] as $modeKey => [$modeLabel, $modeHelp])
@@ -182,7 +214,8 @@
                         <input type="checkbox" name="remove_hero_video" value="1" x-model="removed" class="rounded border-slate-300"> Remove my video (go back to the stock video)
                     </label>
                 @endif
-                <input type="file" name="hero_video" accept="video/mp4,video/webm" class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-400 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-ink">
+                <input type="file" name="hero_poster" x-ref="poster" accept="image/jpeg" class="hidden" tabindex="-1" aria-hidden="true">
+                <input type="file" name="hero_video" accept="video/mp4,video/x-m4v,video/quicktime,video/webm" x-on:change="grabFirstFrame($event)" class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-400 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-ink">
                 @error('hero_video')<p class="adm-error">{{ $message }}</p>@enderror
             </div>
             <div class="adm-card space-y-4 p-6" x-data="{ removed: false }">

@@ -1,9 +1,9 @@
 {{-- Editable list (Values, How it works, FAQ, Product groups, plugin lists such as Certifications).
      Needs: $key (field name), $rows (array), $columns (field => [label, type]), $addLabel. Optional: $uploadUrl for "upload" columns.
-     Column types: input, short, textarea, icon, upload, hidden. Saved as JSON in a hidden field. --}}
+     Column types: input, short, textarea, icon, upload, date, select (choices as a third item), hidden. Saved as JSON in a hidden field. --}}
 @php
     $iconChoices = ['shield', 'eye', 'document', 'users', 'globe', 'star', 'chart', 'pencil', 'banknote', 'truck', 'bolt', 'sparkles', 'scale', 'check-circle', 'lock', 'building', 'cube', 'map-pin', 'phone', 'mail', 'clock', 'cog', 'wrench', 'megaphone', 'home', 'photo', 'chat'];
-    $blank = collect($columns)->map(fn () => '')->all();
+    $blank = collect($columns)->map(fn (array $column) => ($column[1] ?? '') === 'select' ? (string) array_key_first($column[2] ?? []) : '')->all();
 @endphp
 <div x-data="{
         rows: @js(array_values($rows)),
@@ -42,9 +42,10 @@
                     </div>
                 </div>
                 <div class="grid gap-3 sm:grid-cols-6">
-                    @foreach ($columns as $field => [$label, $type])
+                    @foreach ($columns as $field => $column)
+                        @php [$label, $type] = $column; @endphp
                         @continue($type === 'hidden')
-                        <label @class(['block', 'sm:col-span-6' => $type === 'textarea' || $type === 'upload', 'sm:col-span-2' => $type === 'icon' || $type === 'short', 'sm:col-span-4' => $type === 'input'])>
+                        <label @class(['block', 'sm:col-span-6' => $type === 'textarea' || $type === 'upload', 'sm:col-span-2' => in_array($type, ['icon', 'short', 'select'], true), 'sm:col-span-3' => $type === 'date', 'sm:col-span-4' => $type === 'input'])>
                             <span class="mb-1 block text-xs font-semibold text-slate-600">{{ $label }}</span>
                             @if ($type === 'textarea')
                                 <textarea x-model="row.{{ $field }}" rows="2" class="adm-input"></textarea>
@@ -57,6 +58,14 @@
                                         @endforeach
                                     </select>
                                 </span>
+                            @elseif ($type === 'select')
+                                <select x-model="row.{{ $field }}" class="adm-input">
+                                    @foreach ($column[2] ?? [] as $choiceValue => $choiceLabel)
+                                        <option value="{{ $choiceValue }}">{{ $choiceLabel }}</option>
+                                    @endforeach
+                                </select>
+                            @elseif ($type === 'date')
+                                <input type="date" x-model="row.{{ $field }}" class="adm-input">
                             @elseif ($type === 'upload')
                                 <span class="flex items-center gap-2">
                                     <input x-model="row.{{ $field }}" placeholder="Upload a file, or paste a link" class="adm-input">
@@ -67,7 +76,7 @@
                                         <input type="file" accept=".pdf,image/*" class="absolute inset-0 cursor-pointer opacity-0" x-on:change="upload($event, i, '{{ $field }}')">
                                     </span>
                                 </span>
-                                <span class="mt-1 block text-xs text-slate-500">PDF, JPG, PNG or WebP, up to 10 MB.</span>
+                                <span class="mt-1 block text-xs text-slate-500">PDF, JPG, PNG, WebP or GIF, up to 10 MB.</span>
                             @else
                                 <input x-model="row.{{ $field }}" class="adm-input">
                             @endif

@@ -171,9 +171,9 @@ class PluginController extends Controller
         PluginRegistry::get($key) ?? abort(404);
 
         $request->validate([
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp,gif', 'max:10240'],
         ], [
-            'file.mimes' => 'Please choose a PDF, JPG, PNG or WebP file.',
+            'file.mimes' => 'Please choose a PDF, JPG, PNG, WebP or GIF file.',
             'file.max' => 'The file must be 10 MB or smaller.',
         ]);
 

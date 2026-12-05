@@ -73,7 +73,8 @@ class SettingController extends Controller
             $rules['photo_'.$key] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
         }
         $rules['hero_mode'] = ['nullable', Rule::in(['video', 'photos'])];
-        $rules['hero_video'] = ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:51200'];
+        $rules['hero_video'] = ['nullable', 'file', 'mimetypes:video/mp4,video/x-m4v,video/quicktime,video/webm', 'max:51200'];
+        $rules['hero_poster'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'];
         $rules['company_profile'] = ['nullable', 'file', 'mimes:pdf', 'max:20480'];
         $rules['remove_hero_video'] = ['nullable', 'boolean'];
         $rules['remove_company_profile'] = ['nullable', 'boolean'];
@@ -135,6 +136,10 @@ class SettingController extends Controller
         if ($video = $request->file('hero_video')) {
             SiteFiles::deleteHeroVideo();
             $video->move(public_path('images/site'), 'hero-video.'.(strtolower($video->getClientOriginalExtension()) === 'webm' ? 'webm' : 'mp4'));
+            // The first frame, made in the browser when the video was chosen: shown while the video loads.
+            if ($poster = $request->file('hero_poster')) {
+                $poster->move(public_path('images/site'), basename(SiteFiles::HERO_POSTER));
+            }
         }
 
         if ($request->boolean('remove_company_profile')) {

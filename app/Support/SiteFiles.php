@@ -12,6 +12,9 @@ class SiteFiles
 {
     public const PROFILE = 'files/zazaogb-company-profile.pdf';
 
+    /** The first frame of the admin's video, shown while the video loads so there is no jump. */
+    public const HERO_POSTER = 'images/site/hero-video-poster.jpg';
+
     public static function heroVideoUrl(): ?string
     {
         foreach (['mp4', 'webm'] as $extension) {
@@ -22,6 +25,16 @@ class SiteFiles
         }
 
         return null;
+    }
+
+    /**
+     * The first frame of the admin's own video, or null (then the stock photo is used).
+     */
+    public static function heroPosterUrl(): ?string
+    {
+        $path = public_path(self::HERO_POSTER);
+
+        return self::heroVideoUrl() !== null && is_file($path) ? asset(self::HERO_POSTER).'?v='.filemtime($path) : null;
     }
 
     /**
@@ -49,9 +62,29 @@ class SiteFiles
         return ($own = self::heroVideoUrl()) ? [$own] : self::DEFAULT_VIDEO;
     }
 
+    /**
+     * Smaller video sources for phones: a smaller phone copy of your video
+     * (images/site/hero-video-mobile.mp4, when there is one) or your main video; the stock video's small 360p copy.
+     *
+     * @return array<int, string>
+     */
+    public static function heroVideoPhoneSources(): array
+    {
+        if (Setting::get('hero_mode') === 'photos') {
+            return [];
+        }
+        if (($own = self::heroVideoUrl()) !== null) {
+            $phone = public_path('images/site/hero-video-mobile.mp4');
+
+            return [is_file($phone) ? asset('images/site/hero-video-mobile.mp4').'?v='.filemtime($phone) : $own];
+        }
+
+        return [self::DEFAULT_VIDEO[array_key_last(self::DEFAULT_VIDEO)]];
+    }
+
     public static function deleteHeroVideo(): void
     {
-        File::delete([public_path('images/site/hero-video.mp4'), public_path('images/site/hero-video.webm')]);
+        File::delete([public_path('images/site/hero-video.mp4'), public_path('images/site/hero-video.webm'), public_path(self::HERO_POSTER), public_path('images/site/hero-video-mobile.mp4')]);
     }
 
     public static function profileUrl(): ?string

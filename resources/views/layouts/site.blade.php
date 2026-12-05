@@ -263,6 +263,7 @@
         {{ $slot }}
     </main>
 
+    @include('plugins._slot', ['pluginSlot' => 'ad-footer'])
     @include('plugins._slot', ['pluginSlot' => 'footer'])
 
     {{-- Footer --}}

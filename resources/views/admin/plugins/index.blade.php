@@ -4,7 +4,7 @@
         'megaphone' => 'megaphone', 'magnifying-glass' => 'search', 'chart-bar' => 'chart', 'chat-bubble-oval-left-ellipsis' => 'chat',
         'envelope' => 'mail', 'code-bracket' => 'code', 'wrench-screwdriver' => 'wrench',
     ];
-    $categoryOrder = ['Chat & contact', 'Marketing', 'Analytics', 'SEO', 'Engagement', 'Site tools', 'Security', 'Made by you'];
+    $categoryOrder = ['Chat & contact', 'Marketing', 'Advertising', 'Analytics', 'SEO', 'Engagement', 'Site tools', 'Security', 'Made by you'];
     $categories = $plugins->pluck('definition.category')->filter()->unique()
         ->sortBy(fn ($c) => array_search($c, $categoryOrder) === false ? 99 : array_search($c, $categoryOrder))->values();
     $activeCount = $plugins->where('enabled', true)->count();

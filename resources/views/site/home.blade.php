@@ -15,36 +15,40 @@
                        go(i) { this.slide = i; clearInterval(this.timer); this.start() } }"
              x-init="start()">
         @if ($heroVideoSources = \App\Support\SiteFiles::heroVideoSources())
-            {{-- Speed: the video loads only on tablets and computers, after the page has finished loading.
-                 Phones (and "data saver" mode) keep the still photo, which saves several MB of mobile data. --}}
-            {{-- Phones: a still photo sized for the screen (about 5x smaller than the desktop one). --}}
-            <picture>
-                {{-- Computers get a 1-pixel placeholder here (they show the video), so this photo is only downloaded on phones. --}}
-                <source media="(min-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
-                <img src="{{ \App\Support\StockPhotos::resolve('hero', 828) }}"
-                     srcset="{{ \App\Support\StockPhotos::resolve('hero', 640) }} 640w, {{ \App\Support\StockPhotos::resolve('hero', 828) }} 828w, {{ \App\Support\StockPhotos::resolve('hero', 1080) }} 1080w"
-                     sizes="100vw" alt="" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover md:hidden">
-            </picture>
-            <video class="absolute inset-0 -z-20 hidden size-full object-cover md:block" muted loop playsinline preload="none" data-poster="{{ \App\Support\StockPhotos::resolve('hero', 1280) }}" aria-hidden="true" data-hero-video>
-                @foreach ($heroVideoSources as $videoSource)
-                    <source data-src="{{ $videoSource }}" type="video/{{ str_contains($videoSource, '.webm') ? 'webm' : 'mp4' }}">
-                @endforeach
-            </video>
+            {{-- With your own video: its first frame shows instantly (on phones too), so the video starts with no visible jump. --}}
+            @php $heroPoster = \App\Support\SiteFiles::heroPosterUrl(); @endphp
+            {{-- The video plays on phones too, using a smaller copy to save mobile data.
+                 "Data saver" and "reduce motion" keep the still frame instead. --}}
+            @if ($heroPoster)
+                <img src="{{ $heroPoster }}" alt="" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover">
+            @else
+                <img src="{{ \App\Support\StockPhotos::resolve('hero', 1280) }}"
+                     srcset="{{ \App\Support\StockPhotos::resolve('hero', 640) }} 640w, {{ \App\Support\StockPhotos::resolve('hero', 828) }} 828w, {{ \App\Support\StockPhotos::resolve('hero', 1080) }} 1080w, {{ \App\Support\StockPhotos::resolve('hero', 1280) }} 1280w"
+                     sizes="100vw" alt="" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover">
+            @endif
+            <video class="absolute inset-0 -z-20 size-full object-cover" style="opacity: 0; transition: opacity .5s" muted loop playsinline autoplay preload="none" aria-hidden="true" data-hero-video
+                   data-sources='@json($heroVideoSources)' data-phone-sources='@json(\App\Support\SiteFiles::heroVideoPhoneSources())'></video>
             <script>
                 (function () {
                     var video = document.querySelector('[data-hero-video]');
                     if (!video) return;
-                    if (!window.matchMedia('(min-width: 768px)').matches) return; // phones use the still photo
-                    video.poster = video.dataset.poster;
                     var saveData = navigator.connection && navigator.connection.saveData;
                     if (saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                    function start() {
-                        video.querySelectorAll('source[data-src]').forEach(function (s) { s.src = s.dataset.src; s.removeAttribute('data-src'); });
-                        video.load();
-                        var play = video.play();
-                        if (play && play.catch) play.catch(function () {});
-                    }
-                    if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', function () { setTimeout(start, 300); }, { once: true });
+                    var phone = !window.matchMedia('(min-width: 768px)').matches;
+                    var sources = [];
+                    try { sources = JSON.parse(video.dataset[phone ? 'phoneSources' : 'sources']) || []; } catch (e) {}
+                    sources.forEach(function (url) {
+                        var source = document.createElement('source');
+                        source.src = url;
+                        source.type = url.indexOf('.webm') > -1 ? 'video/webm' : 'video/mp4';
+                        video.appendChild(source);
+                    });
+                    video.muted = true; // phones only autoplay silent videos
+                    // Fade in once it is really playing, so the still frame underneath never flickers.
+                    video.addEventListener('playing', function () { video.style.opacity = '1'; }, { once: true });
+                    video.load();
+                    var play = video.play();
+                    if (play && play.catch) play.catch(function () {}); // e.g. iPhone Low Power Mode: the still frame stays
                 })();
             </script>
             @php $heroSlides = collect(); @endphp
@@ -202,6 +206,9 @@
     @endif
 
     @include('site.partials.procedures')
+
+    {{-- ============ Advert space (Google AdSense / Banner Ads plugins) ============ --}}
+    @include('plugins._slot', ['pluginSlot' => 'ad-home'])
 
     {{-- ============ Offices ============ --}}
     <section class="bg-white pb-24 sm:pb-28">

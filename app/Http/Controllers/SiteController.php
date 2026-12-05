@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GalleryImage;
+use App\Models\Plugin;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Setting;
@@ -120,5 +121,27 @@ class SiteController extends Controller
         $xml .= '</urlset>';
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    /**
+     * ads.txt: tells ad networks which accounts may sell ads on this site (Google AdSense plugin).
+     */
+    public function adsTxt(): Response
+    {
+        $config = Plugin::active('google-adsense') ?? [];
+        $lines = [];
+        if (preg_match('/^(?:ca-)?(pub-\d{10,20})$/', trim((string) ($config['publisher_id'] ?? '')), $match)) {
+            $lines[] = 'google.com, '.$match[1].', DIRECT, f08c47fec0942fa0';
+        }
+        foreach (preg_split('/\R/', (string) ($config['ads_txt_extra'] ?? '')) ?: [] as $line) {
+            $line = trim(strip_tags($line));
+            if ($line !== '') {
+                $lines[] = $line;
+            }
+        }
+
+        abort_if($lines === [], 404);
+
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }

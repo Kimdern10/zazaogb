@@ -33,6 +33,9 @@ Route::middleware('coming-soon')->group(function () {
     Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 });
 
+// ads.txt for Google AdSense (Admin → Plugins → Google AdSense). Outside "Coming soon" so Google can always read it.
+Route::get('/ads.txt', [SiteController::class, 'adsTxt'])->name('ads.txt');
+
 Route::post('/newsletter', [NewsletterController::class, 'store'])
     ->middleware('throttle:20,1')
     ->name('newsletter.subscribe');

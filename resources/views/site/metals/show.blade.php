@@ -94,6 +94,7 @@
                         <a href="{{ $product->specSheetUrl() }}" target="_blank" rel="noopener" download class="btn-light mt-3 w-full"><x-svg-icon name="document" class="size-4" /> Download spec sheet</a>
                     @endif
                 </div>
+                @include('plugins._slot', ['pluginSlot' => 'ad-product'])
             </aside>
         </div>
     </section>

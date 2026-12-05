@@ -93,12 +93,26 @@ function buildCurtain() {
     // Livewire replaces <body> on page changes, so the curtain lives on <html>.
     document.documentElement.appendChild(curtain);
 }
+let curtainSafety;
 document.addEventListener('livewire:navigate', (e) => {
     if (!curtain || e.detail?.history) return; // no curtain for back/forward
     curtain.classList.remove('is-leaving');
     curtain.classList.add('is-covering');
+    // Never leave the page covered: lift after 4 s even if the new page never reports back.
+    clearTimeout(curtainSafety);
+    curtainSafety = setTimeout(dropCurtain, 4000);
 });
+/** Remove the curtain straight away (no animation). */
+function dropCurtain() {
+    clearTimeout(curtainSafety);
+    curtain?.classList.remove('is-covering', 'is-leaving');
+    document.documentElement.classList.remove('zz-pending');
+}
+// Phones keep the old page in memory: going Back shows it exactly as it was left, curtain included.
+window.addEventListener('pageshow', (e) => { if (e.persisted) dropCurtain(); });
+window.addEventListener('popstate', dropCurtain);
 function liftCurtain() {
+    clearTimeout(curtainSafety);
     if (!curtain || !curtain.classList.contains('is-covering')) return;
     // Short hold so the logo is seen, then lift (kept quick so pages feel fast).
     setTimeout(() => {

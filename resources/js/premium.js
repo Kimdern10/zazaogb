@@ -102,9 +102,18 @@ document.addEventListener('livewire:navigate', (e) => {
     clearTimeout(curtainSafety);
     curtainSafety = setTimeout(dropCurtain, 4000);
 });
+/**
+ * Going Back, Livewire puts back its saved copy of the page, taken while the curtain was covering it.
+ * That copy brings a second, frozen curtain with it: remove every curtain except the real one.
+ */
+function removeCurtainCopies() {
+    document.querySelectorAll('.zz-curtain').forEach((el) => { if (el !== curtain) el.remove(); });
+}
+document.addEventListener('livewire:navigated', removeCurtainCopies);
 /** Remove the curtain straight away (no animation). */
 function dropCurtain() {
     clearTimeout(curtainSafety);
+    removeCurtainCopies();
     curtain?.classList.remove('is-covering', 'is-leaving');
     document.documentElement.classList.remove('zz-pending');
 }

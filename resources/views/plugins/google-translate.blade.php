@@ -65,7 +65,7 @@
             class="inline-flex items-center gap-2 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-slate-400">
         <x-svg-icon name="language" class="size-4 text-ink" />
         <span x-text="active.name">English</span>
-        <x-svg-icon name="chevron-down" class="size-3.5 transition" ::class="open && 'rotate-180'" />
+        <x-svg-icon name="chevron-down" class="size-3.5 transition" x-bind:class="{ 'rotate-180': open }" />
     </button>
     <div x-cloak x-show="open"
          x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100"

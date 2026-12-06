@@ -28,7 +28,11 @@ class MetalPrices
         'platinum' => ['Platinum', 'oz', 'precious'],
     ];
 
-    private const CACHE = 'metal-prices:v1';
+    /** Troy ounces in one metric tonne (1,000,000 g ÷ 31.1034768 g). */
+    private const TROY_OUNCES_PER_TONNE = 32150.7466;
+
+    // v2: LME prices are now stored per tonne (v1 stored them per troy ounce).
+    private const CACHE = 'metal-prices:v2';
 
     /**
      * @param  array<string, string>  $config
@@ -110,6 +114,7 @@ class MetalPrices
             $response = Http::timeout(8)->acceptJson()->get('https://api.metals.dev/v1/latest', [
                 'api_key' => $key,
                 'currency' => 'USD',
+                'unit' => 'toz',
             ]);
             $json = $response->json();
 
@@ -120,6 +125,12 @@ class MetalPrices
             }
 
             $prices = array_intersect_key($json['metals'], self::METALS);
+            // Metals.dev gives every price per troy ounce; LME base metals are quoted per tonne.
+            foreach ($prices as $field => $value) {
+                if (str_starts_with($field, 'lme_') && is_numeric($value)) {
+                    $prices[$field] = round((float) $value * self::TROY_OUNCES_PER_TONNE, 2);
+                }
+            }
 
             return [
                 'key' => md5($key),

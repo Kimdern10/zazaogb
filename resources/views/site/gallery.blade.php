@@ -22,7 +22,7 @@
                 <div class="columns-1 gap-4 sm:columns-2 lg:columns-3">
                     @foreach ($images as $i => $image)
                         <button type="button" x-on:click="show({{ $i }})" class="group relative mb-4 block w-full overflow-hidden break-inside-avoid text-left">
-                            <img src="{{ $image->url() }}" alt="{{ $image->caption }}" loading="lazy" class="w-full transition duration-500 group-hover:scale-[1.03]">
+                            <img src="{{ $image->thumbUrl() }}" alt="{{ $image->caption }}" loading="lazy" decoding="async" class="w-full transition duration-500 group-hover:scale-[1.03]">
                             @if ($image->caption)
                                 <span class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-4 pt-10 text-sm font-medium text-white opacity-0 transition group-hover:opacity-100">{{ $image->caption }}</span>
                             @endif

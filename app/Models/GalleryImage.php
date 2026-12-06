@@ -28,6 +28,12 @@ class GalleryImage extends Model
         return asset($this->image);
     }
 
+    /** Smaller copy for the gallery grid (the full photo still opens when clicked). */
+    public function thumbUrl(int $width = 640): string
+    {
+        return \App\Support\Thumbnails::url($this->image, $width) ?? $this->url();
+    }
+
     /**
      * Gallery photos in display order; empty if the table doesn't exist yet.
      *

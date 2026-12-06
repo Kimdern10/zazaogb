@@ -67,6 +67,12 @@ class Post extends Model
         return $this->image ? asset($this->image) : (string) StockPhotos::section('banner', 1200);
     }
 
+    /** Smaller copy for news cards; the full photo is used on the post page itself. */
+    public function thumbUrl(int $width = 720): string
+    {
+        return $this->image ? (\App\Support\Thumbnails::url($this->image, $width) ?? $this->imageUrl()) : (string) StockPhotos::section('banner', 800);
+    }
+
     public function dateLabel(): string
     {
         return ($this->published_at ?? $this->created_at)?->format('j F Y') ?? '';

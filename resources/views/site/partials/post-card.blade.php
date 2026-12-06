@@ -1,6 +1,6 @@
 <article class="group relative flex h-full flex-col">
     <div class="aspect-[16/10] overflow-hidden bg-paper">
-        <img src="{{ $post->imageUrl() }}" alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-[1.04]">
+        <img src="{{ $post->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="size-full object-cover transition duration-500 group-hover:scale-[1.04]">
     </div>
     <p class="mt-5 text-sm text-slate-500">{{ $post->dateLabel() }}</p>
     <h3 class="mt-2 text-xl font-semibold leading-snug tracking-tight text-ink">

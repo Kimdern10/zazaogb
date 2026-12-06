@@ -131,7 +131,7 @@
                             <button type="button" x-on:click="open = ! open" :aria-expanded="open"
                                     @class(['relative flex items-center gap-1.5 px-3 text-[15px] font-medium transition xl:px-4', 'font-semibold text-ink' => $isActive, 'text-slate-700 hover:text-ink' => ! $isActive])>
                                 {{ $item['label'] }}
-                                <x-svg-icon name="chevron-down" class="size-3.5 transition" ::class="open && 'rotate-180'" />
+                                <x-svg-icon name="chevron-down" class="size-3.5 transition" x-bind:class="{ 'rotate-180': open }" />
                                 @if ($isActive)<span class="absolute inset-x-3 bottom-0 h-[3px] bg-brand-500 xl:inset-x-4"></span>@endif
                             </button>
                             <div x-cloak x-show="open" x-on:click.outside="open = false" x-transition.opacity.duration.150ms
@@ -150,7 +150,7 @@
                             <button type="button" x-on:click="open = ! open" :aria-expanded="open"
                                     @class(['relative flex items-center gap-1.5 px-3 text-[15px] font-medium transition xl:px-4', 'font-semibold text-ink' => $isActive, 'text-slate-700 hover:text-ink' => ! $isActive])>
                                 {{ $item['label'] }}
-                                <x-svg-icon name="chevron-down" class="size-3.5 transition" ::class="open && 'rotate-180'" />
+                                <x-svg-icon name="chevron-down" class="size-3.5 transition" x-bind:class="{ 'rotate-180': open }" />
                                 @if ($isActive)<span class="absolute inset-x-3 bottom-0 h-[3px] xl:inset-x-4 bg-brand-500"></span>@endif
                             </button>
                             <div x-cloak x-show="open" x-on:click.outside="open = false"
@@ -222,7 +222,7 @@
                         <button type="button" x-on:click="aboutOpen = ! aboutOpen"
                                 class="flex w-full items-center justify-between border-b border-line px-5 py-4 text-left text-base font-semibold">
                             {{ $item['label'] }}
-                            <x-svg-icon name="chevron-down" class="size-5 transition" ::class="aboutOpen && 'rotate-180'" />
+                            <x-svg-icon name="chevron-down" class="size-5 transition" x-bind:class="{ 'rotate-180': aboutOpen }" />
                         </button>
                         <div x-show="aboutOpen" x-collapse class="border-b border-line bg-paper py-2">
                             @foreach ($item['children'] as $child)
@@ -233,7 +233,7 @@
                         <button type="button" x-on:click="productsOpen = ! productsOpen"
                                 class="flex w-full items-center justify-between border-b border-line px-5 py-4 text-left text-base font-semibold">
                             {{ $item['label'] }}
-                            <x-svg-icon name="chevron-down" class="size-5 transition" ::class="productsOpen && 'rotate-180'" />
+                            <x-svg-icon name="chevron-down" class="size-5 transition" x-bind:class="{ 'rotate-180': productsOpen }" />
                         </button>
                         <div x-show="productsOpen" x-collapse class="border-b border-line bg-paper py-2">
                             @foreach ($dropdownProducts as $menuProduct)

@@ -115,7 +115,7 @@
                     <span class="block truncate font-semibold text-ink">{{ $user?->name }}</span>
                     <span class="block text-xs text-slate-400">{{ $user?->roleLabel() }}</span>
                 </span>
-                <x-svg-icon name="chevron-down" class="size-4 text-slate-400 transition" ::class="open || 'rotate-180'" />
+                <x-svg-icon name="chevron-down" class="size-4 text-slate-400 transition" x-bind:class="{ 'rotate-180': ! open }" />
             </button>
         </div>
     </aside>

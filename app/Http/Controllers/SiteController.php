@@ -51,7 +51,8 @@ class SiteController extends Controller
 
     public function gallery(): View
     {
-        return view('site.gallery', ['images' => GalleryImage::ordered()]);
+        // 12 photos per page; the newest uploads appear first after the sort order.
+        return view('site.gallery', ['images' => GalleryImage::query()->orderBy('sort_order')->orderByDesc('id')->paginate(12)]);
     }
 
     public function news(): View

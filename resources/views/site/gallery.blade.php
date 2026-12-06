@@ -7,7 +7,7 @@
     ])
 
     <section class="bg-white py-20 sm:py-24"
-             x-data="{ open: false, index: 0, items: @js($images->map(fn ($i) => ['src' => $i->url(), 'caption' => (string) $i->caption])->values()),
+             x-data="{ open: false, index: 0, items: @js($images->getCollection()->map(fn ($i) => ['src' => $i->url(), 'caption' => (string) $i->caption])->values()),
                        show(i) { this.index = i; this.open = true },
                        next() { this.index = (this.index + 1) % this.items.length },
                        prev() { this.index = (this.index - 1 + this.items.length) % this.items.length } }"
@@ -29,6 +29,7 @@
                         </button>
                     @endforeach
                 </div>
+                <div class="mt-16">@include('site.partials.pagination', ['paginator' => $images])</div>
             @endif
         </div>
 

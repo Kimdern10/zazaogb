@@ -19,7 +19,7 @@
                         @include('site.partials.post-card', ['post' => $post])
                     @endforeach
                 </div>
-                <div class="mt-16">{{ $posts->links() }}</div>
+                <div class="mt-16">@include('site.partials.pagination', ['paginator' => $posts])</div>
             @endif
         </div>
     </section>

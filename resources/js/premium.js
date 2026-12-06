@@ -27,8 +27,12 @@ const LIBS = [
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const desktop = () => window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
 
+// The heavy effects (GSAP, split-line headlines, parallax, smooth scrolling) run on desktop computers only.
+// Phones skip downloading them altogether: pages appear sooner and scrolling stays smooth.
+// The page-change curtain is plain CSS, so phones keep it.
 // Tell motion.js that headings are handled here (so they are not animated twice).
-export const premiumEnabled = !reduced();
+export const premiumEnabled = !reduced() && desktop();
+const curtainEnabled = !reduced();
 if (premiumEnabled) {
     // Hide headlines for a moment so they don't flash before their entrance (never longer than 2.5 s).
     document.documentElement.classList.add('is-premium', 'zz-pending');
@@ -264,7 +268,10 @@ function cleanup() {
 
 /* ------------------------------------------------------------------ boot */
 export function startPremium() {
-    if (!premiumEnabled) return;
+    if (!premiumEnabled) {
+        if (curtainEnabled) buildCurtain(); // phones: curtain only, no animation libraries
+        return;
+    }
     loadLibs().then(() => {
         startLenis();
         // Anything whose trigger is already behind us (e.g. after a re-measure) shows straight away.
@@ -285,7 +292,10 @@ export function startPremium() {
 
 document.addEventListener('livewire:navigating', cleanup);
 document.addEventListener('livewire:navigated', () => {
-    if (!premiumEnabled || !window.gsap) return;
+    if (!premiumEnabled || !window.gsap) {
+        liftCurtain(); // phones: just open the curtain on the new page
+        return;
+    }
     if (lenis) {
         lenis.resize();
         if (!location.hash) lenis.scrollTo(0, { immediate: true });

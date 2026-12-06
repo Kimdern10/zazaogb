@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /admin
 Disallow: /login
 
-# Sitemap: https://YOUR-DOMAIN/sitemap.xml   <- put your real web address here when the site goes live
+Sitemap: https://zazametals.com/sitemap.xml

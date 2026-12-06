@@ -34,6 +34,9 @@ class MetalPrices
     // v2: LME prices are now stored per tonne (v1 stored them per troy ounce).
     private const CACHE = 'metal-prices:v2';
 
+    /** Days of closing prices kept, to work out the daily up/down change. */
+    private const HISTORY_DAYS = 10;
+
     /**
      * @param  array<string, string>  $config
      * @return array{items: array<int, array{name: string, price: string, unit: string, change: float|null, lme: bool}>, updated: string|null, error: string|null}
@@ -68,6 +71,9 @@ class MetalPrices
             Cache::forever(self::CACHE, $stored);
         }
 
+        // Daily change: today's price against the last trading day's price (green up, red down).
+        $baseline = static::baseline($stored, $key);
+
         $show = $config['show'] ?? 'all';
         $items = [];
         foreach (self::METALS as $field => [$name, $unit, $group]) {
@@ -78,7 +84,7 @@ class MetalPrices
             if (! is_numeric($price) || $price <= 0) {
                 continue;
             }
-            $previous = $stored['previous'][$field] ?? null;
+            $previous = $baseline[$field] ?? ($stored['previous'][$field] ?? null);
             $items[] = [
                 'name' => $name,
                 'price' => static::money((float) $price),
@@ -108,6 +114,7 @@ class MetalPrices
             'previous' => $sameKey ? ($old['previous'] ?? []) : [],
             'metal_time' => $sameKey ? ($old['metal_time'] ?? null) : null,
             'fetched_at' => $sameKey ? ($old['fetched_at'] ?? 0) : 0,
+            'history' => $sameKey ? ($old['history'] ?? []) : [],
         ];
 
         try {
@@ -124,21 +131,23 @@ class MetalPrices
                 return $base + ['error' => $message, 'failed_at' => now()->timestamp];
             }
 
-            $prices = array_intersect_key($json['metals'], self::METALS);
-            // Metals.dev gives every price per troy ounce; LME base metals are quoted per tonne.
-            foreach ($prices as $field => $value) {
-                if (str_starts_with($field, 'lme_') && is_numeric($value)) {
-                    $prices[$field] = round((float) $value * self::TROY_OUNCES_PER_TONNE, 2);
-                }
-            }
+            $prices = static::perTonne(array_intersect_key($json['metals'], self::METALS));
+            $metalTime = $json['timestamps']['metal'] ?? now()->toIso8601String();
+
+            // Remember one set of prices per day (the latest of that day), for the daily change.
+            $history = is_array($base['history']) ? $base['history'] : [];
+            $history[Carbon::parse($metalTime)->toDateString()] = $prices;
+            krsort($history);
+            $history = array_slice($history, 0, self::HISTORY_DAYS, true);
 
             return [
                 'key' => md5($key),
                 'prices' => $prices,
                 // Keep the old prices to show the up/down change since the last update.
                 'previous' => $base['prices'] ?: [],
-                'metal_time' => $json['timestamps']['metal'] ?? now()->toIso8601String(),
+                'metal_time' => $metalTime,
                 'fetched_at' => now()->timestamp,
+                'history' => $history,
                 'error' => null,
             ];
         } catch (\Throwable $e) {
@@ -146,6 +155,96 @@ class MetalPrices
 
             return $base + ['error' => 'Could not reach Metals.dev: '.$e->getMessage(), 'failed_at' => now()->timestamp];
         }
+    }
+
+    /**
+     * Metals.dev gives every price per troy ounce; LME base metals are quoted per tonne.
+     *
+     * @param  array<string, mixed>  $prices
+     * @return array<string, mixed>
+     */
+    protected static function perTonne(array $prices): array
+    {
+        foreach ($prices as $field => $value) {
+            if (str_starts_with((string) $field, 'lme_') && is_numeric($value)) {
+                $prices[$field] = round((float) $value * self::TROY_OUNCES_PER_TONNE, 2);
+            }
+        }
+
+        return $prices;
+    }
+
+    /**
+     * Prices from the last trading day before the current one. On a new install (no earlier day
+     * saved yet) they are fetched once from Metals.dev's history, so the colours show straight away.
+     *
+     * @param  array<string, mixed>  $stored
+     * @return array<string, mixed>
+     */
+    protected static function baseline(array &$stored, string $key): array
+    {
+        if (empty($stored['prices']) || empty($stored['metal_time'])) {
+            return [];
+        }
+        $today = Carbon::parse($stored['metal_time'])->toDateString();
+
+        if (($earlier = static::earlierDay($stored, $today)) !== []) {
+            return $earlier;
+        }
+
+        // Nothing earlier saved yet: look back once (at most once a day, to protect the monthly quota).
+        if (($stored['backfill_on'] ?? null) === now()->toDateString()) {
+            return [];
+        }
+        $stored['backfill_on'] = now()->toDateString();
+        $history = is_array($stored['history'] ?? null) ? $stored['history'] : [];
+
+        try {
+            $response = Http::timeout(8)->acceptJson()->get('https://api.metals.dev/v1/timeseries', [
+                'api_key' => $key,
+                'start_date' => Carbon::parse($today)->subDays(7)->toDateString(),
+                'end_date' => Carbon::parse($today)->subDay()->toDateString(),
+            ]);
+            $rates = $response->json('rates');
+            if ($response->successful() && is_array($rates)) {
+                foreach ($rates as $day => $rate) {
+                    $metals = is_array($rate['metals'] ?? null) ? $rate['metals'] : (is_array($rate) ? $rate : []);
+                    $metals = static::perTonne(array_intersect_key($metals, self::METALS));
+                    if ($metals !== [] && is_string($day)) {
+                        $history[$day] = $metals;
+                    }
+                }
+                krsort($history);
+                $stored['history'] = array_slice($history, 0, self::HISTORY_DAYS, true);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+        Cache::forever(self::CACHE, $stored);
+
+        return static::earlierDay($stored, $today);
+    }
+
+    /**
+     * The newest saved day before $today whose prices actually moved (skips weekends and holidays).
+     *
+     * @param  array<string, mixed>  $stored
+     * @return array<string, mixed>
+     */
+    protected static function earlierDay(array $stored, string $today): array
+    {
+        foreach (is_array($stored['history'] ?? null) ? $stored['history'] : [] as $day => $prices) {
+            if ((string) $day >= $today || ! is_array($prices)) {
+                continue;
+            }
+            foreach ($stored['prices'] as $field => $price) {
+                if (isset($prices[$field]) && is_numeric($prices[$field]) && is_numeric($price) && abs((float) $prices[$field] - (float) $price) > 0.0001) {
+                    return $prices;
+                }
+            }
+        }
+
+        return [];
     }
 
     /**

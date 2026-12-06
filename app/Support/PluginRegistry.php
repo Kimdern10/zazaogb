@@ -582,11 +582,15 @@ class PluginRegistry
             'office-maps' => [
                 'name' => 'Office Maps (Google Maps)',
                 'category' => 'Chat & contact',
-                'description' => 'Shows a Google map for each office on the Contact page. Uses the addresses in Company & Theme.',
+                'description' => 'Shows a Google map for each office on the Contact page. Type the address and ZIP / postcode Google should find for each office, or leave them empty to use the addresses in Company & Theme.',
                 'icon' => 'map-pin',
                 'enabled' => false,
                 'slots' => ['contact' => 'plugins.office-maps'],
                 'fields' => [
+                    'ng_address' => ['label' => 'Nigeria office: address for the map (leave empty to use the Company address)', 'type' => 'text', 'default' => ''],
+                    'ng_zip' => ['label' => 'Nigeria office: postcode (optional)', 'type' => 'text', 'default' => ''],
+                    'us_address' => ['label' => 'USA office: address for the map (leave empty to use the Company address)', 'type' => 'text', 'default' => ''],
+                    'us_zip' => ['label' => 'USA office: ZIP code (optional)', 'type' => 'text', 'default' => ''],
                     'zoom' => ['label' => 'Map zoom (1 = world, 18 = street)', 'type' => 'text', 'default' => '14'],
                 ],
             ],

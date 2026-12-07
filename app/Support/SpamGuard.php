@@ -14,6 +14,17 @@ use Illuminate\Support\Str;
  */
 class SpamGuard
 {
+    /**
+     * Phrases used by "get your website on Google / SEO" sales spam, blocked when "Block SEO and
+     * domain sales spam" is on. Real customers asking about metals never write these.
+     */
+    public const SEO_SPAM = [
+        'search index', "google's search", 'google search results', 'search engine submission', 'submit your site',
+        'submit your website', 'register your domain', 'domain listing', 'indexhelper', 'seo service', 'seo package',
+        'rank your website', 'first page of google', 'page 1 of google', 'backlinks', 'guest post', 'web traffic',
+        'website traffic', 'visible in online search', 'search visibility', 'domain registration', 'website design services',
+    ];
+
     /** Shown when a visitor sends too many enquiries. */
     public const TOO_MANY = 'You have sent several enquiries in a short time. Please wait a little and try again.';
 
@@ -76,9 +87,19 @@ class SpamGuard
             $data['name'] ?? '', $data['company'] ?? '', $data['message'] ?? '',
         ]))));
 
+        // Links count with or without http(s)://, so "example.pro" counts too.
         $maxLinks = (int) ($config['max_links'] ?? 2);
-        if (preg_match_all('~(https?://|www\.|\[url)~i', $text) > $maxLinks) {
+        $links = preg_match_all('~(https?://|www\.|\[url|\b[a-z0-9-]{2,}\.(?:com|net|org|pro|info|biz|io|co|xyz|online|site|top|shop|store|click|link|live|ru|cn)\b)~i', $text);
+        if ($links > $maxLinks) {
             return 'too many links';
+        }
+
+        if (($config['seo_spam'] ?? 'on') === 'on') {
+            foreach (self::SEO_SPAM as $phrase) {
+                if (Str::contains($text, $phrase)) {
+                    return 'SEO or domain sales spam ("'.$phrase.'")';
+                }
+            }
         }
 
         foreach (static::lines($config['blocked_words'] ?? '') as $word) {

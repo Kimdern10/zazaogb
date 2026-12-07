@@ -381,7 +381,8 @@ class PluginRegistry
                 'fields' => [
                     'max_per_hour' => ['label' => 'Most enquiries one visitor can send per hour', 'type' => 'text', 'default' => '5'],
                     'min_seconds' => ['label' => 'Block forms sent faster than this many seconds (bots fill forms instantly)', 'type' => 'text', 'default' => '3'],
-                    'max_links' => ['label' => 'Most web links allowed in one message', 'type' => 'text', 'default' => '2'],
+                    'max_links' => ['label' => 'Most web links allowed in one message (example.com counts as a link too)', 'type' => 'text', 'default' => '2'],
+                    'seo_spam' => ['label' => 'Block "get on Google", SEO and domain sales spam', 'type' => 'select', 'options' => ['on' => 'Yes, block it', 'off' => 'No'], 'default' => 'on'],
                     'blocked_words' => ['label' => 'Blocked words or phrases (one per line)', 'type' => 'textarea', 'default' => "casino\nviagra\nseo services\nbacklinks\nloan offer\nbinary option"],
                     'blocked_emails' => ['label' => 'Blocked email addresses or domains (one per line, e.g. spam-domain.com)', 'type' => 'textarea', 'default' => ''],
                     'silent' => ['label' => 'When a message is blocked', 'type' => 'select', 'options' => ['on' => 'Show "Thank you" anyway, so bots don\'t learn (recommended)', 'off' => 'Show an error message'], 'default' => 'on'],

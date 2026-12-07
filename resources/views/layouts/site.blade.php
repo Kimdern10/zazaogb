@@ -350,24 +350,5 @@
 
     @include('plugins._slot', ['pluginSlot' => 'bottom'])
     @livewireScripts
-    <script>
-        // Keep the address bar clean: after jumping to a section (e.g. /contact#enquiry → the enquiry form),
-        // remove the "#enquiry" part from the address. The page still scrolls to the right place.
-        (function () {
-            function clean() {
-                if (!location.hash || !window.history || !history.replaceState) return;
-                setTimeout(function () {
-                    history.replaceState(history.state, '', location.pathname + location.search);
-                }, 900); // after the smooth scroll has found the section
-            }
-            clean();
-            window.addEventListener('hashchange', clean);
-            document.addEventListener('livewire:navigated', clean);
-            document.addEventListener('click', function (event) {
-                var link = event.target.closest && event.target.closest('a[href*="#"]');
-                if (link) setTimeout(clean, 50);
-            });
-        })();
-    </script>
 </body>
 </html>

@@ -32,13 +32,6 @@
                 @endforeach
             </div>
         </div>
-        @if (! empty($mp['demo']))
-            <div class="zz-mp__meta zz-mp__meta--demo" title="Test mode: these are sample prices, not real market prices.">Sample<span class="zz-mp__wide">&nbsp;prices</span></div>
-        @else
-            <div class="zz-mp__meta" title="Indicative prices in US dollars. Base metals: London Metal Exchange (LME) cash prices. Not an offer to buy or sell.">
-                Indicative @if ($mpUpdated)· {{ $mpUpdated->diffForHumans(short: true) }}@endif
-            </div>
-        @endif
     </div>
     <style>
         .zz-mp { --mp-bg: #0e0f12; --mp-line: rgb(255 255 255 / .08); --mp-name: #9ca3af; --mp-price: #fff; --mp-unit: #6b7280; --mp-up: #4ade80; --mp-down: #f87171;

@@ -340,7 +340,7 @@
                     <p class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
                         <a href="{{ route('privacy') }}" class="transition hover:text-ink">Privacy Policy</a>
                         <a href="{{ route('terms') }}" class="transition hover:text-ink">Terms of Use</a>
-                        <a href="{{ route('sitemap') }}" class="transition hover:text-ink">Sitemap</a>
+                        {{-- <a href="{{ route('sitemap') }}" class="transition hover:text-ink">Sitemap</a> --}}
                     </p>
                     <p class="font-semibold text-ink">{{ $tagline }}</p>
                 </div>
